@@ -17,18 +17,28 @@ export default async function AppsPage({ searchParams }: { searchParams: Promise
   ]);
 
   return (
-    <div className="max-w-[880px] space-y-5">
+    <div className="max-w-[1280px] space-y-5">
       <div>
         <h1 className="text-[28px] font-bold">Aplikasi</h1>
         <p className="text-sm font-medium text-teks-2">Alamat tiap aplikasi di launcher, dan cara membukanya.</p>
       </div>
       <Notice ok={ok} err={err} />
 
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       {((apps ?? []) as App[]).map((a) => (
-        <form key={a.slug} action={updateApp} className="card flex gap-5 p-5">
+        <form key={a.slug} action={updateApp} className="card flex flex-col gap-4 p-5">
           <input type="hidden" name="slug" value={a.slug} />
-          <AppGlyph kind={a.icon} size={56} />
-          <div className="grid flex-1 grid-cols-2 gap-3">
+          <div className="flex items-center gap-3">
+            <AppGlyph kind={a.icon} size={44} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-base font-bold">{a.name}</p>
+              <p className="text-xs font-medium text-redup">{a.launch_mode === "token" ? "Langsung masuk dengan token" : "Buka link, login di aplikasinya"}</p>
+            </div>
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input type="checkbox" name="enabled" defaultChecked={a.enabled} className="h-4 w-4 accent-[#2f78a6]" /> Tampil
+            </label>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
             <label className="block"><span className="caps">Nama di launcher</span><input name="name" defaultValue={a.name} className="input mt-1.5" /></label>
             <label className="block"><span className="caps">Cara membuka</span>
               <select name="launch_mode" defaultValue={a.launch_mode} className="input mt-1.5">
@@ -36,15 +46,20 @@ export default async function AppsPage({ searchParams }: { searchParams: Promise
                 <option value="link">Buka link saja (login sendiri)</option>
               </select>
             </label>
-            <label className="col-span-2 block"><span className="caps">{a.launch_mode === "token" ? "URL penerima token (POST)" : "URL aplikasi"}</span>
-              <input name="launch_url" defaultValue={a.launch_url} className="input mt-1.5 font-mono !text-[13px]" /></label>
-            <label className="flex items-center gap-2 text-sm font-medium">
-              <input type="checkbox" name="enabled" defaultChecked={a.enabled} className="h-4 w-4 accent-[#2f78a6]" /> Tampil di launcher
-            </label>
-            <div className="flex justify-end"><button className="btn btn-primary btn-sm">Simpan</button></div>
+          </div>
+          <label className="block"><span className="caps">{a.launch_mode === "token" ? "URL penerima token (POST)" : "URL aplikasi"}</span>
+            <input name="launch_url" defaultValue={a.launch_url} className="input mt-1.5 font-mono !text-[13px]" /></label>
+          <div className="mt-auto flex items-center gap-3">
+            <p className="flex-1 text-xs text-redup">
+              {a.launch_mode === "token"
+                ? "Aplikasi tujuan harus punya penerima token (docs/integrasi-sso.md). Kalau belum, pilih Buka link saja."
+                : "User login sendiri di aplikasi ini."}
+            </p>
+            <button className="btn btn-primary btn-sm">Simpan</button>
           </div>
         </form>
       ))}
+      </div>
 
       <section id="ors" className="card space-y-3 p-5">
         <div>
