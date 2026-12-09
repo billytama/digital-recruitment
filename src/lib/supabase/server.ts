@@ -5,7 +5,7 @@ import { env } from "@/lib/env";
 /** Supabase client bound to the visitor's auth cookies. Used only for Auth, never for table data. */
 export async function supabaseAuth() {
   const store = await cookies();
-  return createServerClient(env.supabaseUrl(), env.supabaseAnonKey(), {
+  return createServerClient(env.supabaseUrl(), env.supabasePublishableKey(), {
     cookies: {
       getAll: () => store.getAll(),
       setAll: (list) => {

@@ -29,6 +29,18 @@ supabase/migrations           skema + RLS (semua tabel hanya bisa diakses server
 docs/integrasi-sso.md         cara app lain menerima login dari platform
 ```
 
+## Yang sudah disiapkan (9 Des 2026)
+
+Semua di akun **digitalrecruitment.simgroup@gmail.com**:
+
+- **Supabase**: org *SIM Digital Recruitment*, project `digital-recruitment` (ap-southeast-1),
+  URL `https://tofvkfdkftfyqiunccxd.supabase.co`. Migration sudah dijalankan. Provider Google aktif.
+  Redirect URL: `http://localhost:3000/**`, `https://digital-recruitment.*.workers.dev/**`.
+- **Google Cloud**: project `digital-recruitment-517207`, OAuth client Web
+  "Digital Recruitment (Supabase Auth)" dengan redirect `https://tofvkfdkftfyqiunccxd.supabase.co/auth/v1/callback`.
+  Status consent screen: **Testing** (hanya test user, maks. 100). Untuk dibuka ke semua akun Google:
+  isi Branding (home page, privacy policy, authorized domain) setelah ada domain produksi, lalu **Publish app**.
+
 ## Setup (sekali)
 
 1. **Supabase**: buat project baru (mis. `digital-recruitment`, region ap-southeast-1).
@@ -55,7 +67,7 @@ npm run typecheck && npm run lint && npm run build
 
 ```bash
 npx wrangler login
-npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+npx wrangler secret put SUPABASE_SECRET_KEY
 npx wrangler secret put SSO_PRIVATE_JWK
 npx wrangler secret put BOOTSTRAP_ADMIN_EMAILS
 # NEXT_PUBLIC_* diisi di wrangler.jsonc → vars, dan juga harus ada saat build

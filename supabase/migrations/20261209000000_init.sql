@@ -171,3 +171,7 @@ language sql security definer set search_path = '' as $$
   delete from auth.sessions where user_id = p_auth_user_id;
 $$;
 revoke all on function public.revoke_user_sessions(uuid) from public, anon, authenticated;
+
+-- Only the server (service role) may call these.
+grant execute on function public.redeem_launch_token(uuid, text) to service_role;
+grant execute on function public.revoke_user_sessions(uuid) to service_role;

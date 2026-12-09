@@ -4,7 +4,7 @@ import { env } from "@/lib/env";
 
 /** Service-role client. Bypasses RLS: only call it after the server has checked who is asking. */
 export function db() {
-  return createClient(env.supabaseUrl(), env.serviceRoleKey(), {
+  return createClient(env.supabaseUrl(), env.secretKey(), {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

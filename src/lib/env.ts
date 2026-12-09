@@ -8,8 +8,8 @@ function required(name: string): string {
 export const env = {
   siteUrl: () => (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
   supabaseUrl: () => required("NEXT_PUBLIC_SUPABASE_URL"),
-  supabaseAnonKey: () => required("NEXT_PUBLIC_SUPABASE_ANON_KEY"),
-  serviceRoleKey: () => required("SUPABASE_SERVICE_ROLE_KEY"),
+  supabasePublishableKey: () => required("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
+  secretKey: () => required("SUPABASE_SECRET_KEY"),
   ssoPrivateJwk: () => required("SSO_PRIVATE_JWK"),
   bootstrapAdmins: () =>
     (process.env.BOOTSTRAP_ADMIN_EMAILS ?? "")
