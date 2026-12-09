@@ -20,7 +20,8 @@ export type App = {
   name: string;
   launch_url: string;
   launch_mode: "token" | "link";
-  icon: "sla" | "productivity" | "ors";
+  icon: "sla" | "productivity" | "ors" | "qa";
+  ready: boolean;
   separate_identity: boolean;
   sort_order: number;
   enabled: boolean;

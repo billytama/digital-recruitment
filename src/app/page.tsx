@@ -8,6 +8,7 @@ const ERRORS: Record<string, string> = {
   no_access: "Kamu belum punya akses ke aplikasi itu.",
   ors_not_linked: "Akun ORS kamu belum ditautkan. Minta Admin platform menautkannya.",
   launch_failed: "Gagal membuka aplikasi. Coba lagi.",
+  not_ready: "Aplikasi itu belum siap dibuka.",
   admin_only: "Menu itu hanya untuk Admin platform.",
 };
 
@@ -23,7 +24,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
     .eq("apps.enabled", true);
 
   const apps = ((rows ?? []) as unknown as { apps: App }[]).map((r) => r.apps).sort((a, b) => a.sort_order - b.sort_order);
-  const tiles: Tile[] = apps.map((a) => ({ key: a.slug, name: a.name, href: `/go/${a.slug}`, icon: a.icon }));
+  const tiles: Tile[] = apps.map((a) => ({
+    key: a.slug,
+    name: a.name,
+    href: a.ready ? `/go/${a.slug}` : null,
+    icon: a.icon,
+    badge: a.ready ? undefined : "Segera",
+  }));
   if (user.is_platform_admin) tiles.push({ key: "pengaturan", name: "Pengaturan", href: "/pengaturan/user", icon: "settings", badge: "Admin" });
 
   return (

@@ -24,8 +24,9 @@ export async function updateApp(form: FormData) {
       launch_url: z.string().trim().url("URL tidak valid").refine((u) => /^https:\/\//.test(u) || /^http:\/\/localhost/.test(u), "URL harus https://"),
       launch_mode: z.enum(["token", "link"]),
       enabled: z.boolean(),
+      ready: z.boolean(),
     })
-    .safeParse({ slug: form.get("slug"), name: form.get("name"), launch_url: form.get("launch_url"), launch_mode: form.get("launch_mode"), enabled: form.get("enabled") === "on" });
+    .safeParse({ slug: form.get("slug"), name: form.get("name"), launch_url: form.get("launch_url"), launch_mode: form.get("launch_mode"), enabled: form.get("enabled") === "on", ready: form.get("ready") === "on" });
   if (!parsed.success) back({ err: parsed.error.issues[0]!.message });
   const { slug, ...patch } = parsed.data;
   const { error } = await db().from("apps").update(patch).eq("slug", slug);

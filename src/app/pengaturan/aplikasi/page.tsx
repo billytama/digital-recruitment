@@ -32,8 +32,13 @@ export default async function AppsPage({ searchParams }: { searchParams: Promise
             <AppGlyph kind={a.icon} size={44} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-base font-bold">{a.name}</p>
-              <p className="text-xs font-medium text-redup">{a.launch_mode === "token" ? "Langsung masuk dengan token" : "Buka link, login di aplikasinya"}</p>
+              <p className="text-xs font-medium text-redup">
+                {!a.ready ? "Belum siap: ikon tampil dengan label Segera" : a.launch_mode === "token" ? "Langsung masuk dengan token" : "Buka link, login di aplikasinya"}
+              </p>
             </div>
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input type="checkbox" name="ready" defaultChecked={a.ready} className="h-4 w-4 accent-[#2f78a6]" /> Siap dibuka
+            </label>
             <label className="flex items-center gap-2 text-sm font-medium">
               <input type="checkbox" name="enabled" defaultChecked={a.enabled} className="h-4 w-4 accent-[#2f78a6]" /> Tampil
             </label>

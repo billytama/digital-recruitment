@@ -2,6 +2,7 @@ const GRAD: Record<string, [string, string]> = {
   sla: ["#4A9BCB", "#2F78A6"],
   productivity: ["#DDB592", "#B8875F"],
   ors: ["#2A5C85", "#0E3B5E"],
+  qa: ["#4FA79A", "#2B7D70"],
   settings: ["#9AAFC1", "#627C93"],
 };
 
@@ -49,6 +50,13 @@ export function AppGlyph({ kind, size = 88, dashed = false }: { kind: GlyphKind;
           <rect x="50" y="49" width="20" height="13" rx="6.5" opacity=".6" />
         </g>
       )}
+      {kind === "qa" && (
+        <g>
+          <rect x="26" y="20" width="36" height="48" rx="6" fill="#fff" />
+          <rect x="35" y="16" width="18" height="9" rx="3" fill="#fff" stroke="#2B7D70" strokeWidth="2.5" />
+          <path d="M33 47l7 7 15-16" fill="none" stroke="#2B7D70" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
       {kind === "settings" && (
         <g fill="#fff">
           <rect x="22" y="29" width="44" height="4" rx="2" />
@@ -67,6 +75,7 @@ const MINI: Record<string, { letter: string; kind: GlyphKind }> = {
   "sla-network": { letter: "S", kind: "sla" },
   "productivity-ro": { letter: "P", kind: "productivity" },
   ors: { letter: "O", kind: "ors" },
+  "qa-recruitment": { letter: "Q", kind: "qa" },
 };
 
 /** 26px letter chip used in tables. Dashed = ORS access on but no linked ORS account yet. */

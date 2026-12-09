@@ -21,6 +21,7 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ slug: stri
     admin.from("user_app_access").select("enabled").eq("user_id", user.id).eq("app_slug", slug).maybeSingle(),
   ]);
   if (!app || !access?.enabled) return NextResponse.redirect(`${site}/?error=no_access`);
+  if (!app.ready) return NextResponse.redirect(`${site}/?error=not_ready`);
 
   if (app.launch_mode === "link") {
     await audit("launch", { actor: user, targetUserId: user.id, detail: { app: slug, mode: "link" } });

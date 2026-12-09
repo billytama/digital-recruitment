@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppGlyph, type GlyphKind } from "@/components/app-glyph";
 
-export type Tile = { key: string; name: string; href: string; icon: GlyphKind; badge?: string };
+export type Tile = { key: string; name: string; href: string | null; icon: GlyphKind; badge?: string };
 
 export function Launcher({ tiles }: { tiles: Tile[] }) {
   const [q, setQ] = useState("");
@@ -39,7 +39,7 @@ export function Launcher({ tiles }: { tiles: Tile[] }) {
           onKeyDown={(e) => {
             if (e.key === "ArrowRight" || e.key === "ArrowDown") setActive((i) => Math.min(i + 1, shown.length - 1));
             if (e.key === "ArrowLeft" || e.key === "ArrowUp") setActive((i) => Math.max(i - 1, 0));
-            if (e.key === "Enter" && shown[active]) window.location.href = shown[active].href;
+            if (e.key === "Enter" && shown[active]?.href) window.location.href = shown[active].href;
           }}
           placeholder="Cari aplikasi…"
           aria-label="Cari aplikasi"
@@ -52,8 +52,10 @@ export function Launcher({ tiles }: { tiles: Tile[] }) {
         {shown.map((t, i) => (
           <li key={t.key}>
             <a
-              href={t.href}
-              className={`flex w-[104px] flex-col items-center gap-2.5 rounded-2xl p-2 outline-none transition hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-biru ${q && i === active ? "ring-2 ring-biru" : ""}`}
+              href={t.href ?? undefined}
+              aria-disabled={!t.href}
+              title={t.href ? undefined : `${t.name} belum siap dibuka`}
+              className={`flex w-[104px] flex-col items-center gap-2.5 rounded-2xl p-2 outline-none transition focus-visible:ring-2 focus-visible:ring-biru ${t.href ? "hover:-translate-y-0.5" : "cursor-default opacity-60"} ${q && i === active ? "ring-2 ring-biru" : ""}`}
             >
               <span className="drop-shadow-[0_8px_14px_#0e3b5e33]">
                 <AppGlyph kind={t.icon} />
