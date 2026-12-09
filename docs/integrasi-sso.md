@@ -27,7 +27,7 @@ offline juga (misalnya untuk menolak token rusak sebelum memanggil platform).
 
 | klaim | arti |
 |---|---|
-| `iss` | URL platform (`NEXT_PUBLIC_SITE_URL`) |
+| `iss` | URL platform (`SITE_URL`) |
 | `aud` | slug app, mis. `productivity-ro`. Dicek platform terhadap `app` yang dikirim saat redeem |
 | `sub` | ID user platform (UUID). Pakai ini sebagai kunci user di DB app |
 | `email`, `name` | dari master user platform |

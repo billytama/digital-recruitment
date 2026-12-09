@@ -7,9 +7,10 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
   // Non-secret config. Secrets (SUPABASE_SECRET_KEY, SSO_PRIVATE_JWK, BOOTSTRAP_ADMIN_EMAILS)
-  // go in via `wrangler secret put`. NEXT_PUBLIC_SITE_URL: set to the real URL after the first deploy.
+  // are set in the Cloudflare dashboard (or `wrangler secret put`). SITE_URL is set in the
+  // dashboard too; keep_vars stops a deploy from wiping it.
+  "keep_vars": true,
   "vars": {
-    "NEXT_PUBLIC_SITE_URL": "https://digital-recruitment.example.workers.dev",
     "NEXT_PUBLIC_SUPABASE_URL": "https://tofvkfdkftfyqiunccxd.supabase.co",
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_xc4pbrNUt81cHLNLn7d2QQ_GUtxtptf"
   }

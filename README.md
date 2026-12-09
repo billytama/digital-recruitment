@@ -65,14 +65,17 @@ npm run typecheck && npm run lint && npm run build
 
 ## Deploy ke Cloudflare
 
-```bash
-npx wrangler login
-npx wrangler secret put SUPABASE_SECRET_KEY
-npx wrangler secret put SSO_PRIVATE_JWK
-npx wrangler secret put BOOTSTRAP_ADMIN_EMAILS
-# NEXT_PUBLIC_* diisi di wrangler.jsonc → vars, dan juga harus ada saat build
-npm run deploy
-```
+Deploy otomatis lewat **Workers Builds** (Cloudflare → Workers & Pages → Create → Import a
+repository → `billytama/digital-recruitment`):
+
+- Build command: `npx opennextjs-cloudflare build`
+- Deploy command: `npx opennextjs-cloudflare deploy`
+- Variables & Secrets (Settings → Variables and Secrets) di Worker:
+  - `SITE_URL` (text) = URL worker, mis. `https://digital-recruitment.<subdomain>.workers.dev`
+  - `SUPABASE_SECRET_KEY`, `SSO_PRIVATE_JWK`, `BOOTSTRAP_ADMIN_EMAILS` (secret)
+
+URL & publishable key Supabase ada di `.env.production` (ikut ter-build) dan `wrangler.jsonc`.
+Setiap push ke `main` langsung build & deploy.
 
 ## Keamanan singkat
 
