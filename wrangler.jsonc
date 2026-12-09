@@ -6,11 +6,13 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
-  // Non-secret config. Secrets (SUPABASE_SECRET_KEY, SSO_PRIVATE_JWK, BOOTSTRAP_ADMIN_EMAILS)
-  // are set in the Cloudflare dashboard (or `wrangler secret put`). SITE_URL is set in the
-  // dashboard too; keep_vars stops a deploy from wiping it.
+  // Non-secret config. Secrets (SUPABASE_SECRET_KEY, SSO_PRIVATE_JWK)
+  // are set in the Cloudflare dashboard (or `wrangler secret put`); keep_vars stops a deploy
+  // from wiping variables added in the dashboard.
   "keep_vars": true,
   "vars": {
+    "SITE_URL": "https://digital-recruitment.digitalrecruitment-simgroup.workers.dev",
+    "BOOTSTRAP_ADMIN_EMAILS": "digitalrecruitment.simgroup@gmail.com",
     "NEXT_PUBLIC_SUPABASE_URL": "https://tofvkfdkftfyqiunccxd.supabase.co",
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_xc4pbrNUt81cHLNLn7d2QQ_GUtxtptf"
   }

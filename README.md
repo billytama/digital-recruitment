@@ -70,9 +70,10 @@ repository → `billytama/digital-recruitment`):
 
 - Build command: `npx opennextjs-cloudflare build`
 - Deploy command: `npx opennextjs-cloudflare deploy`
-- Variables & Secrets (Settings → Variables and Secrets) di Worker:
-  - `SITE_URL` (text) = URL worker, mis. `https://digital-recruitment.<subdomain>.workers.dev`
-  - `SUPABASE_SECRET_KEY`, `SSO_PRIVATE_JWK`, `BOOTSTRAP_ADMIN_EMAILS` (secret)
+- Worker: `https://digital-recruitment.digitalrecruitment-simgroup.workers.dev`
+  (akun Cloudflare digitalrecruitment.simgroup@gmail.com). `SITE_URL` & `BOOTSTRAP_ADMIN_EMAILS`
+  ada di `wrangler.jsonc`.
+- Secrets (Settings → Variables and Secrets, tipe Secret): `SUPABASE_SECRET_KEY`, `SSO_PRIVATE_JWK`.
 
 URL & publishable key Supabase ada di `.env.production` (ikut ter-build) dan `wrangler.jsonc`.
 Setiap push ke `main` langsung build & deploy.
