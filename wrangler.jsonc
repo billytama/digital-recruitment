@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "digital-recruitment",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  // Non-secret config. Secrets (SUPABASE_SERVICE_ROLE_KEY, SSO_PRIVATE_JWK) go in via `wrangler secret put`.
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://digital-recruitment.example.workers.dev"
+  }
+}

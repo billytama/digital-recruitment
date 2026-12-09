@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/* SIMGROUP tokens (same names as the FigCraft variables). */
+@theme {
+  --color-biru: #408fbd;
+  --color-biru-tegas: #2f78a6;
+  --color-biru-muda: #e4f0f7;
+  --color-tan: #cca07d;
+  --color-tan-muda: #f6ede4;
+  --color-tan-teks: #8a6140;
+  --color-sidebar: #eaf3f9;
+  --color-halaman: #f5f9fc;
+  --color-teks: #0e3b5e;
+  --color-teks-2: #3a5874;
+  --color-redup: #6f8ba4;
+  --color-garis: #dce7f0;
+  --color-garis-baris: #eaf1f7;
+  --color-input: #cbddec;
+  --font-sans: "Avenir Next", "Avenir", "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+html { color: var(--color-teks); background: var(--color-halaman); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+.caps { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #7891a8; }
+.btn { display:inline-flex; align-items:center; gap:6px; border-radius:8px; padding:9px 15px; font-size:14px; font-weight:600; border:1px solid transparent; cursor:pointer; white-space:nowrap; }
+.btn-primary { background: var(--color-biru-tegas); color:#fff; }
+.btn-primary:hover { background:#28698f; }
+.btn-secondary { background:#fff; border-color:#ccdcea; color: var(--color-teks); }
+.btn-secondary:hover { background: var(--color-halaman); }
+.btn-sm { padding:6px 12px; font-size:13px; }
+.btn-danger { background:#fdecea; color:#c2412f; }
+.input { width:100%; border:1px solid var(--color-input); background:#fff; border-radius:8px; padding:9px 12px; font-size:14px; outline:none; }
+.input:focus { border-color: var(--color-biru-tegas); box-shadow: 0 0 0 3px #408fbd33; }
+.input:disabled, .input[readonly] { background: var(--color-halaman); }
+.card { background:#fff; border:1px solid var(--color-garis); border-radius:12px; }
+.badge { display:inline-flex; align-items:center; border-radius:10px; padding:2px 10px; font-size:12px; font-weight:600; white-space:nowrap; }
