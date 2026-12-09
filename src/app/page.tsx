@@ -27,9 +27,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
   const tiles: Tile[] = apps.map((a) => ({
     key: a.slug,
     name: a.name,
-    href: a.ready ? `/go/${a.slug}` : null,
+    href: a.ready !== false ? `/go/${a.slug}` : null,
     icon: a.icon,
-    badge: a.ready ? undefined : "Segera",
+    badge: a.ready !== false ? undefined : "Segera",
   }));
   if (user.is_platform_admin) tiles.push({ key: "pengaturan", name: "Pengaturan", href: "/pengaturan/user", icon: "settings", badge: "Admin" });
 
