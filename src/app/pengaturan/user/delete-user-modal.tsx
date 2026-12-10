@@ -9,7 +9,7 @@ export function DeleteUserModal({ user, orsUserId, params, closeHref }: { user: 
   return (
     <>
       <Scrim closeHref={closeHref} />
-      <form action={deleteUser} role="dialog" aria-label={`Hapus ${user.full_name}`} className="fixed left-1/2 top-1/2 z-50 flex w-[520px] max-w-[95vw] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-2xl bg-white p-7 shadow-[0_16px_48px_#0e3b5e40]">
+      <form action={deleteUser} role="dialog" aria-label={`Hapus ${user.full_name}`} className="fixed left-1/2 top-1/2 z-50 flex w-[520px] max-w-[95vw] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-2xl bg-kartu p-7 shadow-[0_16px_48px_#0e3b5e40]">
         <input type="hidden" name="id" value={user.id} />
         <div className="flex items-start gap-3">
           <div className="flex-1">
@@ -43,7 +43,7 @@ export function DeleteUserModal({ user, orsUserId, params, closeHref }: { user: 
 
         <div className="flex items-center justify-end gap-2.5">
           <Link href={closeHref} className="btn btn-secondary">Batal</Link>
-          <button className="btn bg-[#c2412f] text-white hover:bg-[#a8361f]">Hapus permanen</button>
+          <button className="btn bg-bahaya text-white hover:bg-bahaya-tegas">Hapus permanen</button>
         </div>
       </form>
     </>

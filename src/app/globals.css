@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* SIMGROUP tokens (same names as the FigCraft variables). */
-@theme {
+@theme static {
   --color-biru: #408fbd;
   --color-biru-tegas: #2f78a6;
   --color-biru-muda: #e4f0f7;
@@ -12,25 +12,120 @@
   --color-halaman: #f5f9fc;
   --color-teks: #0e3b5e;
   --color-teks-2: #3a5874;
+  --color-teks-3: #5a7187;
   --color-redup: #6f8ba4;
+  --color-caps: #7891a8;
+  --color-samar: #b4c6d6;
   --color-garis: #dce7f0;
   --color-garis-baris: #eaf1f7;
+  --color-garis-2: #ccdcea;
+  --color-garis-3: #d5e1eb;
   --color-input: #cbddec;
+  --color-kartu: #ffffff;
+  --color-netral: #eef3f7;
+  --color-mati: #cfdde9;
+  --color-sukses: #1e7f4f;
+  --color-sukses-muda: #e3f5ec;
+  --color-bahaya: #c2412f;
+  --color-bahaya-tegas: #a8361f;
+  --color-bahaya-muda: #fdecea;
+  --color-peringatan: #9a6200;
+  --color-peringatan-muda: #fff4dc;
+  --color-gradien-1: #e4f0f7;
+  --color-gradien-2: #f6ede4;
+  /* Tombol utama: oranye di tema terang, biru di tema gelap. */
+  --color-tombol: #d9541e;
+  --color-tombol-hover: #b4441a;
   --font-sans: "Avenir Next", "Avenir", "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Tema gelap (sama dengan halaman Dark di FigCraft). "system" ikut pengaturan perangkat. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-biru: #5b8cff;
+  --color-biru-tegas: #4d82ff;
+  --color-biru-muda: #1c2a4d;
+  --color-tan-muda: #2e2620;
+  --color-tan-teks: #d9b48f;
+  --color-sidebar: #0e0e0d;
+  --color-halaman: #141413;
+  --color-teks: #f3eee3;
+  --color-teks-2: #cfc8ba;
+  --color-teks-3: #b5ac9c;
+  --color-redup: #9c9486;
+  --color-caps: #8a8274;
+  --color-samar: #5e584f;
+  --color-garis: #2e2d2a;
+  --color-garis-baris: #282725;
+  --color-garis-2: #3a3833;
+  --color-garis-3: #34322e;
+  --color-input: #3a3833;
+  --color-kartu: #1e1e1c;
+  --color-netral: #2a2926;
+  --color-mati: #3a3833;
+  --color-sukses: #4cc38a;
+  --color-sukses-muda: #16301f;
+  --color-bahaya: #f0705f;
+  --color-bahaya-tegas: #e0705f;
+  --color-bahaya-muda: #3a1c18;
+  --color-peringatan: #e0a13b;
+  --color-peringatan-muda: #3a2e14;
+  --color-gradien-1: #1a1a18;
+  --color-gradien-2: #141413;
+  --color-tombol: #2f6bff;
+  --color-tombol-hover: #2357d9;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+  color-scheme: dark;
+  --color-biru: #5b8cff;
+  --color-biru-tegas: #4d82ff;
+  --color-biru-muda: #1c2a4d;
+  --color-tan-muda: #2e2620;
+  --color-tan-teks: #d9b48f;
+  --color-sidebar: #0e0e0d;
+  --color-halaman: #141413;
+  --color-teks: #f3eee3;
+  --color-teks-2: #cfc8ba;
+  --color-teks-3: #b5ac9c;
+  --color-redup: #9c9486;
+  --color-caps: #8a8274;
+  --color-samar: #5e584f;
+  --color-garis: #2e2d2a;
+  --color-garis-baris: #282725;
+  --color-garis-2: #3a3833;
+  --color-garis-3: #34322e;
+  --color-input: #3a3833;
+  --color-kartu: #1e1e1c;
+  --color-netral: #2a2926;
+  --color-mati: #3a3833;
+  --color-sukses: #4cc38a;
+  --color-sukses-muda: #16301f;
+  --color-bahaya: #f0705f;
+  --color-bahaya-tegas: #e0705f;
+  --color-bahaya-muda: #3a1c18;
+  --color-peringatan: #e0a13b;
+  --color-peringatan-muda: #3a2e14;
+  --color-gradien-1: #1a1a18;
+  --color-gradien-2: #141413;
+  --color-tombol: #2f6bff;
+  --color-tombol-hover: #2357d9;
+}
+}
+
+
 html { color: var(--color-teks); background: var(--color-halaman); }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-.caps { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #7891a8; }
+.caps { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--color-caps); }
 .btn { display:inline-flex; align-items:center; gap:6px; border-radius:8px; padding:9px 15px; font-size:14px; font-weight:600; border:1px solid transparent; cursor:pointer; white-space:nowrap; }
-.btn-primary { background: var(--color-biru-tegas); color:#fff; }
-.btn-primary:hover { background:#28698f; }
-.btn-secondary { background:#fff; border-color:#ccdcea; color: var(--color-teks); }
+.btn-primary { background: var(--color-tombol); color:#fff; }
+.btn-primary:hover { background: var(--color-tombol-hover); }
+.btn-secondary { background: var(--color-kartu); border-color: var(--color-garis-2); color: var(--color-teks); }
 .btn-secondary:hover { background: var(--color-halaman); }
 .btn-sm { padding:6px 12px; font-size:13px; }
-.btn-danger { background:#fdecea; color:#c2412f; }
-.input { width:100%; border:1px solid var(--color-input); background:#fff; border-radius:8px; padding:9px 12px; font-size:14px; outline:none; }
+.btn-danger { background: var(--color-bahaya-muda); color: var(--color-bahaya); }
+.input { width:100%; border:1px solid var(--color-input); background: var(--color-kartu); color: var(--color-teks); border-radius:8px; padding:9px 12px; font-size:14px; outline:none; }
 .input:focus { border-color: var(--color-biru-tegas); box-shadow: 0 0 0 3px #408fbd33; }
 .input:disabled, .input[readonly] { background: var(--color-halaman); }
-.card { background:#fff; border:1px solid var(--color-garis); border-radius:12px; }
+.card { background: var(--color-kartu); border:1px solid var(--color-garis); border-radius:12px; }
 .badge { display:inline-flex; align-items:center; border-radius:10px; padding:2px 10px; font-size:12px; font-weight:600; white-space:nowrap; }

@@ -2,9 +2,9 @@ import type { UserStatus } from "@/lib/types";
 import type { ListParams } from "./data";
 
 export const STATUS: Record<UserStatus, { label: string; cls: string }> = {
-  active: { label: "Aktif", cls: "bg-[#e3f5ec] text-[#1e7f4f]" },
-  invited: { label: "Undangan", cls: "bg-[#fff4dc] text-[#9a6200]" },
-  inactive: { label: "Nonaktif", cls: "bg-[#eef3f7] text-[#5a7187]" },
+  active: { label: "Aktif", cls: "bg-sukses-muda text-sukses" },
+  invited: { label: "Undangan", cls: "bg-peringatan-muda text-peringatan" },
+  inactive: { label: "Nonaktif", cls: "bg-netral text-teks-3" },
 };
 
 export function href(p: ListParams, patch: Partial<ListParams>) {

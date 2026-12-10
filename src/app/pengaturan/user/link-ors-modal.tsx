@@ -7,9 +7,9 @@ import type { ListParams, OrsCandidate } from "./data";
 import { linkOrs } from "./actions";
 
 const MATCH = {
-  email_nik: { label: "Email & NIK cocok", cls: "bg-[#e3f5ec] text-[#1e7f4f]" },
-  email: { label: "Email cocok", cls: "bg-[#e3f5ec] text-[#1e7f4f]" },
-  nik: { label: "NIK cocok", cls: "bg-[#e3f5ec] text-[#1e7f4f]" },
+  email_nik: { label: "Email & NIK cocok", cls: "bg-sukses-muda text-sukses" },
+  email: { label: "Email cocok", cls: "bg-sukses-muda text-sukses" },
+  nik: { label: "NIK cocok", cls: "bg-sukses-muda text-sukses" },
 };
 
 export function LinkOrsModal({ user, current, candidates, params, closeHref }: { user: PlatformUser; current: string | null; candidates: OrsCandidate[]; params: ListParams; closeHref: string }) {
@@ -17,7 +17,7 @@ export function LinkOrsModal({ user, current, candidates, params, closeHref }: {
   return (
     <>
       <Scrim closeHref={closeHref} />
-      <div role="dialog" aria-label="Tautkan akun ORS" className="fixed left-1/2 top-1/2 z-50 flex max-h-[90vh] w-[600px] max-w-[95vw] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-2xl bg-white p-7 shadow-[0_16px_48px_#0e3b5e40]">
+      <div role="dialog" aria-label="Tautkan akun ORS" className="fixed left-1/2 top-1/2 z-50 flex max-h-[90vh] w-[600px] max-w-[95vw] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-2xl bg-kartu p-7 shadow-[0_16px_48px_#0e3b5e40]">
         <div className="flex items-start gap-3">
           <div className="flex-1">
             <h2 className="text-xl font-bold">Tautkan akun ORS</h2>
@@ -56,17 +56,17 @@ export function LinkOrsModal({ user, current, candidates, params, closeHref }: {
               const m = c.match ? MATCH[c.match] : null;
               return (
                 <label key={c.ors_user_id} className={`flex items-center gap-3 border-t border-garis-baris px-3.5 py-3 ${disabled ? "opacity-60" : "cursor-pointer has-[:checked]:bg-biru-muda"}`}>
-                  <input type="radio" name="ors_user_id" value={c.ors_user_id} disabled={disabled} defaultChecked={c.ors_user_id === firstPick} className="h-4 w-4 accent-[#2f78a6]" />
+                  <input type="radio" name="ors_user_id" value={c.ors_user_id} disabled={disabled} defaultChecked={c.ors_user_id === firstPick} className="h-4 w-4 accent-biru-tegas" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold">{c.username}{c.ors_user_id === current && <span className="ml-2 text-xs font-medium text-redup">(tautan sekarang)</span>}</span>
                     <span className="block truncate text-xs text-redup">{[c.full_name, c.ors_user_id, c.role_label, c.location].filter(Boolean).join(" · ")}</span>
                   </span>
                   {disabled ? (
-                    <span className="badge bg-[#eef3f7] text-[#5a7187]">Sudah tertaut ke {c.linkedTo}</span>
+                    <span className="badge bg-netral text-teks-3">Sudah tertaut ke {c.linkedTo}</span>
                   ) : m ? (
                     <span className={`badge ${m.cls}`}>{m.label}</span>
                   ) : user.nik_hash && c.nik_hash && c.nik_hash !== user.nik_hash ? (
-                    <span className="badge bg-[#fff4dc] text-[#9a6200]">NIK beda</span>
+                    <span className="badge bg-peringatan-muda text-peringatan">NIK beda</span>
                   ) : null}
                 </label>
               );
@@ -75,7 +75,7 @@ export function LinkOrsModal({ user, current, candidates, params, closeHref }: {
 
           <div className="flex items-center gap-3 rounded-xl bg-tan-muda px-3.5 py-3 text-xs font-medium text-tan-teks">
             <span className="flex-1">Akunnya belum ada di ORS? Buat dulu di ORS, lalu perbarui daftar akun ORS di Pengaturan → Aplikasi. Platform tidak membuat user ORS.</span>
-            <Link href="/pengaturan/aplikasi#ors" className="btn btn-sm bg-white text-tan-teks">Impor akun ORS</Link>
+            <Link href="/pengaturan/aplikasi#ors" className="btn btn-sm bg-kartu text-tan-teks">Impor akun ORS</Link>
           </div>
 
           <div className="flex items-center gap-2.5">

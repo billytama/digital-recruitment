@@ -8,13 +8,13 @@ export default async function SettingsLayout({ children }: { children: React.Rea
   const user = await requireAdmin();
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="flex items-center gap-3 border-b border-garis bg-white px-6 py-3">
+      <header className="flex items-center gap-3 border-b border-garis bg-kartu px-6 py-3">
         <Link href="/" className="flex items-center gap-3 text-[15px] font-semibold">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.svg" alt="" width={28} height={28} />
           Digital Recruitment
         </Link>
-        <span className="text-[#b4c6d6]">/</span>
+        <span className="text-samar">/</span>
         <AppGlyph kind="settings" size={24} />
         <span className="text-[15px] font-semibold">Pengaturan</span>
         <span className="flex-1" />
@@ -22,7 +22,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
         <UserMenu user={user} />
       </header>
       <div className="flex flex-1">
-        <aside className="flex w-[220px] shrink-0 flex-col gap-1 border-r border-garis bg-white px-3.5 py-5">
+        <aside className="flex w-[220px] shrink-0 flex-col gap-1 border-r border-garis bg-kartu px-3.5 py-5">
           <p className="caps px-1 pb-1">Pengaturan platform</p>
           <SettingsNav />
           <span className="flex-1" />

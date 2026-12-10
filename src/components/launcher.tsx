@@ -27,7 +27,7 @@ export function Launcher({ tiles }: { tiles: Tile[] }) {
 
   return (
     <section className="mx-auto flex w-full max-w-[640px] flex-1 flex-col items-center justify-center px-6 pb-16">
-      <label className="flex w-full max-w-[520px] items-center gap-3 rounded-xl bg-white px-4 py-3 shadow-[0_8px_24px_#0e3b5e14]">
+      <label className="flex w-full max-w-[520px] items-center gap-3 rounded-xl bg-kartu px-4 py-3 shadow-[0_8px_24px_#0e3b5e14]">
         <span className="text-redup" aria-hidden>⌕</span>
         <input
           ref={input}

@@ -19,7 +19,7 @@ export function UserDrawer({ detail, apps, me, params, closeHref }: { detail: De
     <>
       <Scrim closeHref={closeHref} />
       <aside className="fixed inset-y-0 right-0 z-40 flex w-[560px] max-w-full flex-col bg-halaman shadow-[-12px_0_40px_#0e3b5e40]" aria-label={`Detail ${user.full_name}`}>
-        <header className="flex items-center gap-3.5 border-b border-garis bg-white px-7 pb-4 pt-5">
+        <header className="flex items-center gap-3.5 border-b border-garis bg-kartu px-7 pb-4 pt-5">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-biru-muda font-bold text-biru-tegas">{initials(user.full_name)}</span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
@@ -52,7 +52,7 @@ export function UserDrawer({ detail, apps, me, params, closeHref }: { detail: De
               <input name="email" type="email" defaultValue={user.email} readOnly={!!user.auth_user_id} className="input mt-1.5" />
               {user.auth_user_id && <span className="mt-1 block text-xs text-redup">Terkunci karena user sudah pernah login.</span>}</label>
             <label className="flex items-center gap-2 text-sm font-medium">
-              <input type="checkbox" name="is_admin" defaultChecked={user.is_platform_admin} disabled={self} className="h-4 w-4 accent-[#2f78a6]" />
+              <input type="checkbox" name="is_admin" defaultChecked={user.is_platform_admin} disabled={self} className="h-4 w-4 accent-biru-tegas" />
               Admin platform (bisa buka Pengaturan)
               {self && <input type="hidden" name="is_admin" value="on" />}
             </label>
@@ -73,7 +73,7 @@ export function UserDrawer({ detail, apps, me, params, closeHref }: { detail: De
                     <p className="flex items-center gap-2 text-sm font-semibold">
                       {a.name}
                       {a.separate_identity && <span className="badge bg-biru-muda text-biru-tegas">Akun terpisah</span>}
-                      {!a.enabled && <span className="badge bg-[#eef3f7] text-[#5a7187]">App nonaktif</span>}
+                      {!a.enabled && <span className="badge bg-netral text-teks-3">App nonaktif</span>}
                     </p>
                     <p className="text-xs text-redup">
                       {a.separate_identity
@@ -96,7 +96,7 @@ export function UserDrawer({ detail, apps, me, params, closeHref }: { detail: De
                         {ors && (
                           <form action={unlinkOrs}>
                             <input type="hidden" name="id" value={user.id} />
-                            <button className="btn btn-sm text-redup hover:text-[#c2412f]">Lepas</button>
+                            <button className="btn btn-sm text-redup hover:text-bahaya">Lepas</button>
                           </form>
                         )}
                       </div>
@@ -122,7 +122,7 @@ export function UserDrawer({ detail, apps, me, params, closeHref }: { detail: De
               </form>
               <span className="flex-1" />
               {!self && (
-                <Link href={href(params, { u: undefined, hapus: user.id, ok: undefined, err: undefined })} className="btn btn-sm text-[#c2412f] hover:bg-[#fdecea]">
+                <Link href={href(params, { u: undefined, hapus: user.id, ok: undefined, err: undefined })} className="btn btn-sm text-bahaya hover:bg-bahaya-muda">
                   Hapus user
                 </Link>
               )}
@@ -139,7 +139,7 @@ export function UserDrawer({ detail, apps, me, params, closeHref }: { detail: De
             <p className="text-xs text-redup">Nonaktif = tidak bisa login ke semua aplikasi. Tautan ORS tetap disimpan, akun ORS-nya tidak ikut berubah. Password tidak dikelola di sini karena login lewat Google.</p>
           </section>
         </div>
-        <footer className="border-t border-garis bg-white px-7 py-3.5 text-xs text-redup">
+        <footer className="border-t border-garis bg-kartu px-7 py-3.5 text-xs text-redup">
           Semua perubahan dicatat di <Link href={`/pengaturan/log?user=${user.id}`} className="font-semibold text-biru-tegas">Log aktivitas</Link>.
         </footer>
       </aside>

@@ -37,10 +37,10 @@ export default async function AppsPage({ searchParams }: { searchParams: Promise
               </p>
             </div>
             <label className="flex items-center gap-2 text-sm font-medium">
-              <input type="checkbox" name="ready" defaultChecked={a.ready} className="h-4 w-4 accent-[#2f78a6]" /> Siap dibuka
+              <input type="checkbox" name="ready" defaultChecked={a.ready} className="h-4 w-4 accent-biru-tegas" /> Siap dibuka
             </label>
             <label className="flex items-center gap-2 text-sm font-medium">
-              <input type="checkbox" name="enabled" defaultChecked={a.enabled} className="h-4 w-4 accent-[#2f78a6]" /> Tampil
+              <input type="checkbox" name="enabled" defaultChecked={a.enabled} className="h-4 w-4 accent-biru-tegas" /> Tampil
             </label>
           </div>
           <div className="grid grid-cols-2 gap-3">

@@ -34,7 +34,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
   if (user.is_platform_admin) tiles.push({ key: "pengaturan", name: "Pengaturan", href: "/pengaturan/user", icon: "settings", badge: "Admin" });
 
   return (
-    <main className="flex min-h-screen flex-col bg-[linear-gradient(180deg,var(--color-biru-muda),var(--color-tan-muda))]">
+    <main className="flex min-h-screen flex-col bg-[linear-gradient(180deg,var(--color-gradien-1),var(--color-gradien-2))]">
       <header className="flex items-center justify-between px-8 py-5">
         <div className="flex items-center gap-3 text-[17px] font-semibold">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -44,7 +44,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
         <UserMenu user={user} />
       </header>
       {error && ERRORS[error] && (
-        <p role="alert" className="mx-auto mt-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-[#c2412f] shadow-sm">{ERRORS[error]}</p>
+        <p role="alert" className="mx-auto mt-2 rounded-lg bg-kartu px-4 py-2 text-sm font-medium text-bahaya shadow-sm">{ERRORS[error]}</p>
       )}
       <Launcher tiles={tiles} />
       <footer className="pb-6 text-center text-xs text-redup">Digital Recruitment · SIMGROUP</footer>

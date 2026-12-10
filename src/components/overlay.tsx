@@ -6,14 +6,14 @@ export function Scrim({ closeHref }: { closeHref: string }) {
 
 export function Toggle({ on }: { on: boolean }) {
   return (
-    <span className={`flex h-[22px] w-[38px] shrink-0 items-center rounded-full p-0.5 transition ${on ? "justify-end bg-biru-tegas" : "justify-start bg-[#cfdde9]"}`}>
-      <span className="h-[18px] w-[18px] rounded-full bg-white shadow" />
+    <span className={`flex h-[22px] w-[38px] shrink-0 items-center rounded-full p-0.5 transition ${on ? "justify-end bg-biru-tegas" : "justify-start bg-mati"}`}>
+      <span className="h-[18px] w-[18px] rounded-full bg-kartu shadow" />
     </span>
   );
 }
 
 export function Notice({ ok, err }: { ok?: string; err?: string }) {
-  if (err) return <p role="alert" className="rounded-lg bg-[#fdecea] px-3 py-2 text-[13px] font-medium text-[#c2412f]">{err}</p>;
-  if (ok) return <p className="rounded-lg bg-[#e3f5ec] px-3 py-2 text-[13px] font-medium text-[#1e7f4f]">{ok}</p>;
+  if (err) return <p role="alert" className="rounded-lg bg-bahaya-muda px-3 py-2 text-[13px] font-medium text-bahaya">{err}</p>;
+  if (ok) return <p className="rounded-lg bg-sukses-muda px-3 py-2 text-[13px] font-medium text-sukses">{ok}</p>;
   return null;
 }

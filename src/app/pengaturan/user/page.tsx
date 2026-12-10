@@ -35,7 +35,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         <Link href={href(p, { undang: "1", u: undefined })} className="btn btn-primary">+ Undang user</Link>
       </div>
 
-      {p.ok && !p.u && <p className="mt-4 rounded-lg bg-[#e3f5ec] px-4 py-2 text-sm font-medium text-[#1e7f4f]">{p.ok}</p>}
+      {p.ok && !p.u && <p className="mt-4 rounded-lg bg-sukses-muda px-4 py-2 text-sm font-medium text-sukses">{p.ok}</p>}
 
       <form className="mt-5 flex flex-wrap items-center gap-2.5" action="/pengaturan/user">
         <input name="q" defaultValue={p.q} placeholder="Cari nama, email, atau 4 digit akhir NIK…" className="input !w-[300px]" />
@@ -76,7 +76,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                 <tr key={r.id} className={`border-t border-garis-baris ${sel ? "bg-biru-muda" : "hover:bg-halaman"}`}>
                   <td className="px-5 py-2.5">
                     <Link href={href(p, { u: r.id })} className="flex items-center gap-2.5">
-                      <span className={`grid h-8 w-8 place-items-center rounded-full text-[11px] font-bold ${grey ? "bg-[#eef3f7] text-[#5a7187]" : "bg-biru-muda text-biru-tegas"}`}>{initials(r.full_name)}</span>
+                      <span className={`grid h-8 w-8 place-items-center rounded-full text-[11px] font-bold ${grey ? "bg-netral text-teks-3" : "bg-biru-muda text-biru-tegas"}`}>{initials(r.full_name)}</span>
                       <span>
                         <span className={`block font-semibold ${grey ? "text-redup" : ""}`}>
                           {r.full_name} {r.is_platform_admin && <span className="badge ml-1 bg-tan-muda !px-2 !text-[11px] text-tan-teks">Admin</span>}
