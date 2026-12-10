@@ -171,3 +171,42 @@ export async function setActive(form: FormData) {
   await audit(active ? "user_reactivated" : "user_deactivated", { actor: me, targetUserId: id });
   back({ u: id, ok: active ? "User aktif lagi." : "User dinonaktifkan. Tautan ORS tetap disimpan." });
 }
+
+// ---------------------------------------------------------------------------- delete
+
+export async function deleteUser(form: FormData) {
+  const me = await requireAdmin();
+  const id = uuid.parse(form.get("id"));
+  const user = await loadUser(id);
+  if (!user) back({ err: "User tidak ditemukan." });
+  if (user.id === me.id) back({ err: "Kamu tidak bisa menghapus akunmu sendiri." });
+
+  const typed = String(form.get("confirm_email") ?? "").trim().toLowerCase();
+  if (typed !== user.email.toLowerCase()) back({ hapus: id, err: "Email yang diketik tidak sama. User tidak dihapus." });
+
+  const admin = db();
+  if (user.is_platform_admin) {
+    const { count } = await admin
+      .from("platform_users")
+      .select("id", { count: "exact", head: true })
+      .eq("is_platform_admin", true)
+      .eq("status", "active")
+      .neq("id", id);
+    if (!count) back({ hapus: id, err: "Ini Admin aktif terakhir. Jadikan user lain Admin dulu." });
+  }
+
+  // Log first: once the row is gone the log keeps only these details (target_user_id becomes null).
+  await audit("user_deleted", { actor: me, targetUserId: id, detail: { email: user.email, full_name: user.full_name } });
+
+  // Access, ORS link and launch tokens go with the row (on delete cascade).
+  const { error } = await admin.from("platform_users").delete().eq("id", id);
+  if (error) back({ hapus: id, err: "Gagal menghapus. Coba lagi." });
+
+  // Remove the Supabase login too, which also ends every session of this person.
+  if (user.auth_user_id) {
+    const { error: authError } = await admin.auth.admin.deleteUser(user.auth_user_id);
+    if (authError) console.error("auth user delete failed", user.auth_user_id, authError.message);
+  }
+
+  back({ ok: `${user.full_name} (${user.email}) dihapus.` });
+}

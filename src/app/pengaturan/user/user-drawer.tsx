@@ -122,6 +122,11 @@ export function UserDrawer({ detail, apps, me, params, closeHref }: { detail: De
               </form>
               <span className="flex-1" />
               {!self && (
+                <Link href={href(params, { u: undefined, hapus: user.id, ok: undefined, err: undefined })} className="btn btn-sm text-[#c2412f] hover:bg-[#fdecea]">
+                  Hapus user
+                </Link>
+              )}
+              {!self && (
                 <form action={setActive}>
                   <input type="hidden" name="id" value={user.id} />
                   <input type="hidden" name="active" value={user.status === "inactive" ? "1" : "0"} />

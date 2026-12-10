@@ -16,6 +16,7 @@ function describe(action: AuditAction, d: Record<string, unknown>): string {
     case "user_updated": return Array.isArray(d.fields) ? `kolom: ${d.fields.join(", ")}` : "";
     case "user_invited": return `${d.email}${Array.isArray(d.apps) && d.apps.length ? ` · ${d.apps.join(", ")}` : ""}`;
     case "app_updated": return `${d.app}`;
+    case "user_deleted": return `${d.full_name} · ${d.email}`;
     case "ors_imported": return `${d.rows} akun${d.skipped ? `, ${d.skipped} dilewati` : ""}`;
     default: return "";
   }

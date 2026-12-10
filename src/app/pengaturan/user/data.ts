@@ -5,7 +5,7 @@ import type { App, OrsAccount, PlatformUser, UserStatus } from "@/lib/types";
 
 export const PAGE_SIZE = 20;
 
-export type ListParams = { q?: string; app?: string; status?: string; page?: string; u?: string; tautkan?: string; cari?: string; undang?: string; ok?: string; err?: string };
+export type ListParams = { q?: string; app?: string; status?: string; page?: string; u?: string; tautkan?: string; cari?: string; undang?: string; hapus?: string; ok?: string; err?: string };
 
 export type UserRow = Pick<PlatformUser, "id" | "email" | "full_name" | "nik_last4" | "status" | "last_login_at" | "is_platform_admin"> & {
   access: string[];

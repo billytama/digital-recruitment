@@ -14,6 +14,7 @@ export type AuditAction =
   | "sessions_revoked"
   | "user_deactivated"
   | "user_reactivated"
+  | "user_deleted"
   | "app_updated"
   | "ors_imported";
 
@@ -29,6 +30,7 @@ export const AUDIT_LABEL: Record<AuditAction, string> = {
   sessions_revoked: "Paksa logout",
   user_deactivated: "Nonaktifkan user",
   user_reactivated: "Aktifkan lagi",
+  user_deleted: "Hapus user",
   app_updated: "Ubah aplikasi",
   ors_imported: "Impor akun ORS",
 };

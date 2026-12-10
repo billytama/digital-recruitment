@@ -8,6 +8,7 @@ import { listApps, listUsers, statusCounts, getUserDetail, searchOrs, PAGE_SIZE,
 import { UserDrawer } from "./user-drawer";
 import { InviteModal } from "./invite-modal";
 import { LinkOrsModal } from "./link-ors-modal";
+import { DeleteUserModal } from "./delete-user-modal";
 import { STATUS, href } from "./shared";
 
 export default async function UsersPage({ searchParams }: { searchParams: Promise<ListParams> }) {
@@ -19,6 +20,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
     statusCounts(),
     p.u ? getUserDetail(p.u) : Promise.resolve(null),
   ]);
+  const toDelete = p.hapus ? await getUserDetail(p.hapus) : null;
   const ors = apps.find((a) => a.separate_identity);
   const candidates = detail && p.tautkan ? await searchOrs(p.cari ?? "", detail.user) : [];
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -63,6 +65,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
               <th className="px-3 py-2.5 font-semibold">Akses aplikasi</th>
               <th className="px-3 py-2.5 font-semibold">Status</th>
               <th className="px-3 py-2.5 font-semibold">Terakhir masuk</th>
+              <th className="px-5 py-2.5 text-right font-semibold">Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -92,11 +95,19 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                   </td>
                   <td className="px-3 py-2.5"><span className={`badge ${STATUS[r.status].cls}`}>{STATUS[r.status].label}</span></td>
                   <td className="px-3 py-2.5 text-[13px] text-teks-2">{r.status === "invited" ? "—" : formatWhen(r.last_login_at)}</td>
+                  <td className="px-5 py-2.5">
+                    <span className="flex justify-end gap-2">
+                      <Link href={href(p, { u: r.id })} className="btn btn-secondary btn-sm">Edit</Link>
+                      {r.id !== me.id && (
+                        <Link href={href(p, { hapus: r.id })} className="btn btn-danger btn-sm">Hapus</Link>
+                      )}
+                    </span>
+                  </td>
                 </tr>
               );
             })}
             {rows.length === 0 && (
-              <tr><td colSpan={5} className="px-5 py-10 text-center text-redup">Tidak ada user yang cocok.</td></tr>
+              <tr><td colSpan={6} className="px-5 py-10 text-center text-redup">Tidak ada user yang cocok.</td></tr>
             )}
           </tbody>
         </table>
@@ -113,6 +124,9 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
       {detail && <UserDrawer detail={detail} apps={apps} me={me} params={p} closeHref={href(p, { u: undefined })} />}
       {detail && p.tautkan && ors && (
         <LinkOrsModal user={detail.user} current={detail.ors?.ors_user_id ?? null} candidates={candidates} params={p} closeHref={href(p, { u: detail.user.id })} />
+      )}
+      {toDelete && toDelete.user.id !== me.id && (
+        <DeleteUserModal user={toDelete.user} orsUserId={toDelete.ors?.ors_user_id ?? null} params={p} closeHref={href(p, { hapus: undefined, err: undefined })} />
       )}
       {p.undang && <InviteModal apps={apps} params={p} closeHref={href(p, { undang: undefined, err: undefined })} />}
     </>
