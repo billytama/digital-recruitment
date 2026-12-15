@@ -19,7 +19,7 @@ export function UserDrawer({ detail, apps, me, params, closeHref, scopes, sla }:
   return (
     <>
       <Scrim closeHref={closeHref} />
-      <aside className="fixed inset-y-0 right-0 z-40 flex w-[560px] max-w-full flex-col bg-halaman shadow-[-12px_0_40px_#0e3b5e40]" aria-label={`Detail ${user.full_name}`}>
+      <aside role="dialog" aria-modal="true" className="fixed inset-0 z-40 m-auto flex h-[min(88vh,900px)] w-[min(1080px,94vw)] flex-col overflow-hidden rounded-2xl bg-halaman shadow-[0_24px_64px_#0e3b5e55]" aria-label={`Detail ${user.full_name}`}>
         <header className="flex items-center gap-3.5 border-b border-garis bg-kartu px-7 pb-4 pt-5">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-biru-muda font-bold text-biru-tegas">{initials(user.full_name)}</span>
           <div className="min-w-0 flex-1">
@@ -31,11 +31,13 @@ export function UserDrawer({ detail, apps, me, params, closeHref, scopes, sla }:
               {user.email} · {pending ? `minta akses ${formatWhen(user.requested_at ?? user.invited_at)}` : user.status === "invited" ? `diundang ${formatWhen(user.invited_at)}` : `terakhir masuk ${formatWhen(user.last_login_at).toLowerCase()}`}
             </p>
           </div>
-          <Link href={closeHref} className="text-xl text-redup" aria-label="Tutup">✕</Link>
+          <Link href={closeHref} className="grid h-9 w-9 place-items-center rounded-full text-xl text-redup hover:bg-halaman hover:text-teks" aria-label="Tutup">✕</Link>
         </header>
 
-        <div className="flex-1 space-y-3.5 overflow-y-auto px-7 py-5">
+        <div className="flex-1 overflow-y-auto px-7 py-5">
           <Notice ok={params.ok} err={params.tautkan ? undefined : params.err} />
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div className="space-y-4">
 
           {pending && (
             <form action={approveUser} className="card space-y-3 border-2 border-biru-tegas p-5">
@@ -87,6 +89,33 @@ export function UserDrawer({ detail, apps, me, params, closeHref, scopes, sla }:
             </label>
             <div className="flex justify-end"><button className="btn btn-primary btn-sm">Simpan identitas</button></div>
           </form>
+
+          <section className="card space-y-3 p-5">
+            <p className="caps">Keamanan</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <form action={forceLogout}>
+                <input type="hidden" name="id" value={user.id} />
+                <button className="btn btn-secondary btn-sm" disabled={!user.auth_user_id}>Paksa logout</button>
+              </form>
+              <span className="flex-1" />
+              {!self && (
+                <Link href={href(params, { u: undefined, hapus: user.id, ok: undefined, err: undefined })} className="btn btn-sm text-bahaya hover:bg-bahaya-muda">
+                  Hapus user
+                </Link>
+              )}
+              {!self && (
+                <form action={setActive}>
+                  <input type="hidden" name="id" value={user.id} />
+                  <input type="hidden" name="active" value={user.status === "inactive" ? "1" : "0"} />
+                  {user.status === "inactive"
+                    ? <button className="btn btn-secondary btn-sm">Aktifkan lagi</button>
+                    : <button className="btn btn-danger btn-sm">Nonaktifkan</button>}
+                </form>
+              )}
+            </div>
+            <p className="text-xs text-redup">Nonaktif = tidak bisa login ke semua aplikasi. Tautan ORS tetap disimpan, akun ORS-nya tidak ikut berubah. Password tidak dikelola di sini karena login lewat Google.</p>
+          </section>
+          </div>
 
           <section className="card space-y-2 p-5">
             <div>
@@ -151,32 +180,7 @@ export function UserDrawer({ detail, apps, me, params, closeHref, scopes, sla }:
               );
             })}
           </section>
-
-          <section className="card space-y-3 p-5">
-            <p className="caps">Keamanan</p>
-            <div className="flex flex-wrap items-center gap-2">
-              <form action={forceLogout}>
-                <input type="hidden" name="id" value={user.id} />
-                <button className="btn btn-secondary btn-sm" disabled={!user.auth_user_id}>Paksa logout</button>
-              </form>
-              <span className="flex-1" />
-              {!self && (
-                <Link href={href(params, { u: undefined, hapus: user.id, ok: undefined, err: undefined })} className="btn btn-sm text-bahaya hover:bg-bahaya-muda">
-                  Hapus user
-                </Link>
-              )}
-              {!self && (
-                <form action={setActive}>
-                  <input type="hidden" name="id" value={user.id} />
-                  <input type="hidden" name="active" value={user.status === "inactive" ? "1" : "0"} />
-                  {user.status === "inactive"
-                    ? <button className="btn btn-secondary btn-sm">Aktifkan lagi</button>
-                    : <button className="btn btn-danger btn-sm">Nonaktifkan</button>}
-                </form>
-              )}
-            </div>
-            <p className="text-xs text-redup">Nonaktif = tidak bisa login ke semua aplikasi. Tautan ORS tetap disimpan, akun ORS-nya tidak ikut berubah. Password tidak dikelola di sini karena login lewat Google.</p>
-          </section>
+          </div>
         </div>
         <footer className="border-t border-garis bg-kartu px-7 py-3.5 text-xs text-redup">
           Semua perubahan dicatat di <Link href={`/pengaturan/log?user=${user.id}`} className="font-semibold text-biru-tegas">Log aktivitas</Link>.
