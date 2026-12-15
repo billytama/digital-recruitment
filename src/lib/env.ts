@@ -11,6 +11,8 @@ export const env = {
   supabasePublishableKey: () => required("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
   secretKey: () => required("SUPABASE_SECRET_KEY"),
   ssoPrivateJwk: () => required("SSO_PRIVATE_JWK"),
+  slaSupabaseUrl: () => process.env.SLA_SUPABASE_URL ?? null,
+  slaSecretKey: () => process.env.SLA_SUPABASE_SECRET_KEY ?? null,
   bootstrapAdmins: () =>
     (process.env.BOOTSTRAP_ADMIN_EMAILS ?? "")
       .split(",")

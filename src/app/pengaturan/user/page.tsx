@@ -4,7 +4,7 @@ import { formatWhen } from "@/lib/format";
 import { maskNik } from "@/lib/nik";
 import { AppChip } from "@/components/app-glyph";
 import { initials } from "@/components/user-menu";
-import { listApps, listUsers, statusCounts, getUserDetail, searchOrs, fetchScopes, PAGE_SIZE, type ListParams } from "./data";
+import { listApps, listUsers, statusCounts, getUserDetail, searchOrs, fetchScopes, slaInfo, PAGE_SIZE, type ListParams } from "./data";
 import { UserDrawer } from "./user-drawer";
 import { InviteModal } from "./invite-modal";
 import { LinkOrsModal } from "./link-ors-modal";
@@ -23,6 +23,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
   const scopes: Record<string, string[]> = detail
     ? Object.fromEntries(await Promise.all(apps.filter((a) => a.scope_source).map(async (a) => [a.slug, await fetchScopes(a.scope_source)] as const)))
     : {};
+  const sla = detail ? await slaInfo(detail.user.email) : { configured: false, roles: [], user: null, error: null };
   const toDelete = p.hapus ? await getUserDetail(p.hapus) : null;
   const ors = apps.find((a) => a.separate_identity);
   const candidates = detail && p.tautkan ? await searchOrs(p.cari ?? "", detail.user) : [];
@@ -131,7 +132,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         </div>
       </div>
 
-      {detail && <UserDrawer detail={detail} apps={apps} me={me} params={p} closeHref={href(p, { u: undefined })} scopes={scopes} />}
+      {detail && <UserDrawer detail={detail} apps={apps} me={me} params={p} closeHref={href(p, { u: undefined })} scopes={scopes} sla={sla} />}
       {detail && p.tautkan && ors && (
         <LinkOrsModal user={detail.user} current={detail.ors?.ors_user_id ?? null} candidates={candidates} params={p} closeHref={href(p, { u: detail.user.id })} />
       )}

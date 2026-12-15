@@ -8,6 +8,7 @@ import { db } from "@/lib/supabase/admin";
 import { audit } from "@/lib/audit";
 import { hashNik, isValidNik, nikLast4 } from "@/lib/nik";
 import type { PlatformUser } from "@/lib/types";
+import { SLA_SLUG, deactivateSlaUser, setSlaUser, slaConfigured, slaDb, slaUserByEmail } from "@/lib/sla";
 
 const BASE = "/pengaturan/user";
 
@@ -104,8 +105,20 @@ export async function setAccess(form: FormData) {
     .from("user_app_access")
     .upsert({ user_id: id, app_slug: app, enabled, updated_by: me.id }, { onConflict: "user_id,app_slug" });
   if (error) back({ u: id, err: "Gagal mengubah akses." });
+  let note: string | undefined;
+  if (app === SLA_SLUG && slaConfigured()) {
+    const user = await loadUser(id);
+    if (user && !enabled) note = (await deactivateSlaUser(user.email)) ?? "Akses SLA Network dimatikan; user SLA-nya dinonaktifkan.";
+    if (user && enabled) {
+      const sla = await slaUserByEmail(user.email);
+      if (sla && !sla.is_active) {
+        const { error: e2 } = await slaDb().from("users").update({ is_active: true }).eq("id", sla.id);
+        note = e2 ? `SLA: ${e2.message}` : "Akses SLA Network aktif lagi dengan role sebelumnya.";
+      } else if (!sla) note = "Pilih role SLA di bawah supaya user ini bisa masuk ke SLA Network.";
+    }
+  }
   await audit("access_changed", { actor: me, targetUserId: id, detail: { app, enabled } });
-  back({ u: id });
+  back({ u: id, ok: note });
 }
 
 // ---------------------------------------------------------------------------- ORS link
@@ -167,7 +180,10 @@ export async function setActive(form: FormData) {
     ? { status: user.auth_user_id ? "active" : "invited", deactivated_at: null }
     : { status: "inactive", deactivated_at: now };
   await db().from("platform_users").update(patch).eq("id", id);
-  if (!active) await revoke(user);
+  if (!active) {
+    await revoke(user);
+    await deactivateSlaUser(user.email);
+  }
   await audit(active ? "user_reactivated" : "user_deactivated", { actor: me, targetUserId: id });
   back({ u: id, ok: active ? "User aktif lagi." : "User dinonaktifkan. Tautan ORS tetap disimpan." });
 }
@@ -194,6 +210,9 @@ export async function deleteUser(form: FormData) {
       .neq("id", id);
     if (!count) back({ hapus: id, err: "Ini Admin aktif terakhir. Jadikan user lain Admin dulu." });
   }
+
+  // SLA keeps its own history of who changed what, so the SLA user is deactivated, not deleted.
+  await deactivateSlaUser(user.email);
 
   // Log first: once the row is gone the log keeps only these details (target_user_id becomes null).
   await audit("user_deleted", { actor: me, targetUserId: id, detail: { email: user.email, full_name: user.full_name } });
@@ -236,10 +255,19 @@ export async function approveUser(form: FormData) {
     const { error } = await admin.from("user_app_access").upsert(rows, { onConflict: "user_id,app_slug" });
     if (error) back({ u: id, err: "Gagal menyimpan akses." });
   }
+  let slaNote = "";
+  if (chosen.includes(SLA_SLUG)) {
+    const roleId = String(form.get(`slarole_${SLA_SLUG}`) ?? "");
+    if (!slaConfigured()) slaNote = " Role SLA belum tersimpan karena koneksi ke SLA belum diatur.";
+    else if (roleId) {
+      const err = await setSlaUser({ email: user.email, name: user.full_name, roleId, active: true });
+      if (err) slaNote = ` SLA: ${err}`;
+    } else slaNote = " Pilih role SLA di drawer supaya bisa masuk SLA Network.";
+  }
   const now = new Date().toISOString();
   await admin.from("platform_users").update({ status: "active", activated_at: now, invited_by: me.id }).eq("id", id);
   await audit("access_approved", { actor: me, targetUserId: id, detail: { apps: rows.map((r) => ({ app: r.app_slug, role: r.role, scope: r.scope })) } });
-  back({ u: id, ok: `${user.full_name} disetujui. Dia bisa masuk dengan Google sekarang.` });
+  back({ u: id, ok: `${user.full_name} disetujui. Dia bisa masuk dengan Google sekarang.${slaNote}` });
 }
 
 export async function rejectUser(form: FormData) {
@@ -269,4 +297,24 @@ export async function setAppRole(form: FormData) {
   if (error) back({ u: id, err: "Gagal menyimpan peran." });
   await audit("app_role_changed", { actor: me, targetUserId: id, detail: { app, role, scope } });
   back({ u: id, ok: "Peran tersimpan. Berlaku saat user membuka aplikasinya lagi." });
+}
+
+/** Role and active flag of a user in SLA Network. Saved straight into the SLA database; the role matrix stays in SLA. */
+export async function setSlaRole(form: FormData) {
+  const me = await requireAdmin();
+  const id = uuid.parse(form.get("id"));
+  if (!slaConfigured()) back({ u: id, err: "Koneksi ke database SLA belum diatur (secret SLA_SUPABASE_SECRET_KEY)." });
+  const roleId = z.string().uuid().safeParse(form.get("sla_role"));
+  if (!roleId.success) back({ u: id, err: "Pilih role SLA." });
+  const active = form.get("sla_active") === "on";
+  const user = await loadUser(id);
+  if (!user) back({ err: "User tidak ditemukan." });
+  const err = await setSlaUser({ email: user.email, name: user.full_name, roleId: roleId.data, active });
+  if (err) back({ u: id, err });
+  if (active) {
+    await db().from("user_app_access").upsert({ user_id: id, app_slug: SLA_SLUG, enabled: true, updated_by: me.id }, { onConflict: "user_id,app_slug" });
+  }
+  const { data: role } = await slaDb().from("roles").select("name").eq("id", roleId.data).maybeSingle();
+  await audit("app_role_changed", { actor: me, targetUserId: id, detail: { app: SLA_SLUG, role: role?.name ?? roleId.data, scope: active ? null : "nonaktif" } });
+  back({ u: id, ok: `Role SLA Network: ${role?.name ?? "?"}${active ? "" : " (nonaktif)"}. Berlaku saat user membuka SLA lagi.` });
 }

@@ -5,13 +5,13 @@ import { Notice, Scrim, Toggle } from "@/components/overlay";
 import { formatDateTime, formatWhen } from "@/lib/format";
 import { maskNik } from "@/lib/nik";
 import type { App, PlatformUser } from "@/lib/types";
-import type { getUserDetail, ListParams } from "./data";
-import { approveUser, forceLogout, rejectUser, setAccess, setActive, setAppRole, unlinkOrs, updateIdentity } from "./actions";
+import type { getUserDetail, ListParams, SlaInfo } from "./data";
+import { approveUser, forceLogout, rejectUser, setAccess, setActive, setAppRole, setSlaRole, unlinkOrs, updateIdentity } from "./actions";
 import { STATUS, href } from "./shared";
 
 type Detail = NonNullable<Awaited<ReturnType<typeof getUserDetail>>>;
 
-export function UserDrawer({ detail, apps, me, params, closeHref, scopes }: { detail: Detail; apps: App[]; me: PlatformUser; params: ListParams; closeHref: string; scopes: Record<string, string[]> }) {
+export function UserDrawer({ detail, apps, me, params, closeHref, scopes, sla }: { detail: Detail; apps: App[]; me: PlatformUser; params: ListParams; closeHref: string; scopes: Record<string, string[]>; sla: SlaInfo }) {
   const { user, access, ors, roles } = detail;
   const pending = user.status === "pending";
   const st = STATUS[user.status];
@@ -48,6 +48,14 @@ export function UserDrawer({ detail, apps, me, params, closeHref, scopes }: { de
                 <div key={a.slug} className="rounded-lg bg-halaman p-3">
                   <label className="flex items-center gap-2.5 text-sm font-semibold"><input type="checkbox" name="apps" value={a.slug} className="h-4 w-4 accent-biru-tegas" /><AppChip slug={a.slug} icon={a.icon} /> {a.name}</label>
                   {(a.roles?.length ?? 0) > 0 && <RoleFields app={a} role={null} scope={null} scopes={scopes[a.slug] ?? []} prefix />}
+                  {a.slug === "sla-network" && sla.configured && sla.roles.length > 0 && (
+                    <label className="mt-2 block"><span className="caps">Role SLA</span>
+                      <select name="slarole_sla-network" defaultValue={sla.roles.find((r) => r.code === "recruitment")?.id ?? ""} className="input mt-1 !py-1.5 text-sm">
+                        <option value="">Pilih nanti</option>
+                        {sla.roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                      </select>
+                    </label>
+                  )}
                 </div>
               ))}
               <div className="flex justify-end gap-2">
@@ -99,8 +107,9 @@ export function UserDrawer({ detail, apps, me, params, closeHref, scopes }: { de
                     <p className="text-xs text-redup">
                       {a.separate_identity
                         ? "DB & master user terpisah. Platform hanya menautkan akun; data user ORS tetap dikelola di ORS."
-                        : (a.roles?.length ?? 0) > 0 ? "Peran diatur di sini." : `Peran & cakupan diatur di ${a.name}.`}
+                        : (a.roles?.length ?? 0) > 0 || a.slug === "sla-network" ? "Peran diatur di sini." : `Peran & cakupan diatur di ${a.name}.`}
                     </p>
+                    {a.slug === "sla-network" && !pending && <SlaRoleForm userId={user.id} sla={sla} on={on} />}
                     {on && !pending && (a.roles?.length ?? 0) > 0 && (
                       <form action={setAppRole} className="mt-2 rounded-lg bg-halaman p-2.5">
                         <input type="hidden" name="id" value={user.id} />
@@ -200,5 +209,29 @@ function RoleFields({ app, role, scope, scopes, prefix }: { app: App; role: stri
         </label>
       )}
     </div>
+  );
+}
+
+function SlaRoleForm({ userId, sla, on }: { userId: string; sla: SlaInfo; on: boolean }) {
+  if (!sla.configured) return <p className="mt-2 rounded-lg bg-peringatan-muda px-3 py-2 text-[11px] font-medium text-peringatan">Koneksi ke database SLA belum diatur, jadi role SLA belum bisa dipilih di sini (secret SLA_SUPABASE_SECRET_KEY).</p>;
+  if (sla.error) return <p className="mt-2 rounded-lg bg-bahaya-muda px-3 py-2 text-[11px] font-medium text-bahaya">{sla.error}</p>;
+  const u = sla.user;
+  return (
+    <form action={setSlaRole} className="mt-2 rounded-lg bg-halaman p-2.5">
+      <input type="hidden" name="id" value={userId} />
+      <div className="grid grid-cols-[1fr_auto] items-end gap-2">
+        <label className="block"><span className="caps">Role SLA</span>
+          <select name="sla_role" defaultValue={u?.role_id ?? sla.roles.find((r) => r.code === "recruitment")?.id ?? ""} className="input mt-1 !py-1.5 text-sm">
+            {!u && <option value="" disabled>Pilih role</option>}
+            {sla.roles.map((r) => <option key={r.id} value={r.id}>{r.name}{r.is_system ? " (sistem)" : ""}</option>)}
+          </select>
+        </label>
+        <label className="flex h-[38px] items-center gap-2 text-sm font-medium"><input type="checkbox" name="sla_active" defaultChecked={u ? u.is_active : on} className="h-4 w-4 accent-biru-tegas" /> Aktif</label>
+      </div>
+      <p className="mt-1.5 text-[11px] text-redup">
+        {u ? `Terdaftar di SLA${u.auth_user_id ? ", sudah pernah login" : ", belum pernah login"}${u.is_active ? "" : " · nonaktif"}.` : "Belum terdaftar di SLA. Simpan role supaya bisa masuk."} Hak tiap role diatur di SLA › Master › Roles &amp; access.
+      </p>
+      <div className="mt-2 flex justify-end"><button className="btn btn-secondary btn-sm">Simpan role SLA</button></div>
+    </form>
   );
 }

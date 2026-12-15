@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@/lib/supabase/admin";
 import { cleanSearch } from "@/lib/format";
+import { slaConfigured, slaRoles, slaUserByEmail, type SlaRole, type SlaUser } from "@/lib/sla";
 import type { App, OrsAccount, PlatformUser, UserStatus } from "@/lib/types";
 
 export const PAGE_SIZE = 20;
@@ -128,5 +129,18 @@ export async function fetchScopes(url: string | null | undefined): Promise<strin
     return Array.isArray(body) ? body.filter((x): x is string => typeof x === "string").slice(0, 200) : [];
   } catch {
     return [];
+  }
+}
+
+export type SlaInfo = { configured: boolean; roles: SlaRole[]; user: SlaUser | null; error: string | null };
+
+/** SLA Network roles and this person's SLA user, for the drawer. */
+export async function slaInfo(email: string | null): Promise<SlaInfo> {
+  if (!slaConfigured()) return { configured: false, roles: [], user: null, error: null };
+  try {
+    const [roles, user] = await Promise.all([slaRoles(), email ? slaUserByEmail(email) : Promise.resolve(null)]);
+    return { configured: true, roles, user, error: null };
+  } catch (e) {
+    return { configured: true, roles: [], user: null, error: e instanceof Error ? e.message : "Tidak bisa membaca database SLA." };
   }
 }
