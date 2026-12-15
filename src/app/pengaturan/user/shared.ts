@@ -5,6 +5,7 @@ export const STATUS: Record<UserStatus, { label: string; cls: string }> = {
   active: { label: "Aktif", cls: "bg-sukses-muda text-sukses" },
   invited: { label: "Undangan", cls: "bg-peringatan-muda text-peringatan" },
   inactive: { label: "Nonaktif", cls: "bg-netral text-teks-3" },
+  pending: { label: "Menunggu persetujuan", cls: "bg-biru-muda text-biru-tegas" },
 };
 
 export function href(p: ListParams, patch: Partial<ListParams>) {

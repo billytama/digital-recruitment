@@ -16,6 +16,10 @@ function describe(action: AuditAction, d: Record<string, unknown>): string {
     case "user_updated": return Array.isArray(d.fields) ? `kolom: ${d.fields.join(", ")}` : "";
     case "user_invited": return `${d.email}${Array.isArray(d.apps) && d.apps.length ? ` · ${d.apps.join(", ")}` : ""}`;
     case "app_updated": return `${d.app}`;
+    case "access_requested": return `${d.name ?? ""}`;
+    case "access_approved": return Array.isArray(d.apps) ? d.apps.map((a: { app: string; role: string | null; scope: string | null }) => `${a.app}${a.role ? ` (${a.role}${a.scope ? `, ${a.scope}` : ""})` : ""}`).join(", ") : "";
+    case "access_rejected": return `${d.email ?? ""}`;
+    case "app_role_changed": return `${d.app}: ${d.role}${d.scope ? `, ${d.scope}` : ""}`;
     case "user_deleted": return `${d.full_name} · ${d.email}`;
     case "ors_imported": return `${d.rows} akun${d.skipped ? `, ${d.skipped} dilewati` : ""}`;
     default: return "";

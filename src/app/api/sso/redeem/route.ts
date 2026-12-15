@@ -33,8 +33,12 @@ export async function POST(request: NextRequest) {
   const { data: user } = await db().from("platform_users").select("status").eq("id", claims.sub).maybeSingle();
   if (user?.status !== "active") return NextResponse.json({ error: "user_inactive" }, { status: 403 });
 
+  // Role and scope live on the platform (Pengaturan → User); null = the app keeps its own value.
+  const { data: access } = await db().from("user_app_access").select("enabled,role,scope").eq("user_id", claims.sub).eq("app_slug", claims.aud).maybeSingle();
+  if (access && access.enabled === false) return NextResponse.json({ error: "no_access" }, { status: 403 });
+
   return NextResponse.json(
-    { app: claims.aud, sub: claims.sub, email: claims.email, name: claims.name, ors_user_id: claims.ors_user_id ?? null },
+    { app: claims.aud, sub: claims.sub, email: claims.email, name: claims.name, ors_user_id: claims.ors_user_id ?? null, role: access?.role ?? null, scope: access?.scope ?? null },
     { headers: { "cache-control": "no-store" } },
   );
 }

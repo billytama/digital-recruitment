@@ -210,3 +210,63 @@ export async function deleteUser(form: FormData) {
 
   back({ ok: `${user.full_name} (${user.email}) dihapus.` });
 }
+
+// ---------------------------------------------------------------------------- access requests & app roles
+
+async function appRoles() {
+  const { data } = await db().from("apps").select("slug,separate_identity,roles");
+  return new Map((data ?? []).map((a) => [a.slug as string, { separate: Boolean(a.separate_identity), roles: ((a.roles as { value: string }[] | null) ?? []).map((r) => r.value) }]));
+}
+
+/** Approves a pending Google sign-in: picks the apps (and roles) the person gets, then lets them in. */
+export async function approveUser(form: FormData) {
+  const me = await requireAdmin();
+  const id = uuid.parse(form.get("id"));
+  const user = await loadUser(id);
+  if (!user || user.status !== "pending") back({ u: id, err: "Permintaan ini sudah diproses." });
+  const apps = await appRoles();
+  const chosen = form.getAll("apps").map(String).filter((s) => apps.has(s) && !apps.get(s)!.separate);
+  const rows = chosen.map((s) => {
+    const role = String(form.get(`role_${s}`) ?? "");
+    const scope = String(form.get(`scope_${s}`) ?? "").trim();
+    return { user_id: id, app_slug: s, enabled: true, updated_by: me.id, role: apps.get(s)!.roles.includes(role) ? role : null, scope: scope || null };
+  });
+  const admin = db();
+  if (rows.length) {
+    const { error } = await admin.from("user_app_access").upsert(rows, { onConflict: "user_id,app_slug" });
+    if (error) back({ u: id, err: "Gagal menyimpan akses." });
+  }
+  const now = new Date().toISOString();
+  await admin.from("platform_users").update({ status: "active", activated_at: now, invited_by: me.id }).eq("id", id);
+  await audit("access_approved", { actor: me, targetUserId: id, detail: { apps: rows.map((r) => ({ app: r.app_slug, role: r.role, scope: r.scope })) } });
+  back({ u: id, ok: `${user.full_name} disetujui. Dia bisa masuk dengan Google sekarang.` });
+}
+
+export async function rejectUser(form: FormData) {
+  const me = await requireAdmin();
+  const id = uuid.parse(form.get("id"));
+  const user = await loadUser(id);
+  if (!user || user.status !== "pending") back({ u: id, err: "Permintaan ini sudah diproses." });
+  await db().from("platform_users").update({ status: "inactive", deactivated_at: new Date().toISOString() }).eq("id", id);
+  await audit("access_rejected", { actor: me, targetUserId: id, detail: { email: user.email } });
+  back({ ok: `Permintaan ${user.email} ditolak. Statusnya Nonaktif; bisa diaktifkan lagi kapan saja.` });
+}
+
+/** Role (and scope, e.g. a regional) of a user inside one app. The app reads it at every launch. */
+export async function setAppRole(form: FormData) {
+  const me = await requireAdmin();
+  const id = uuid.parse(form.get("id"));
+  const app = z.string().regex(/^[a-z0-9-]+$/).parse(form.get("app"));
+  const apps = await appRoles();
+  const def = apps.get(app);
+  if (!def || !def.roles.length) back({ u: id, err: "Aplikasi ini mengatur perannya sendiri." });
+  const role = String(form.get("role") ?? "");
+  if (!def.roles.includes(role)) back({ u: id, err: "Pilih peran." });
+  const scope = String(form.get("scope") ?? "").trim().slice(0, 80) || null;
+  const { error } = await db()
+    .from("user_app_access")
+    .upsert({ user_id: id, app_slug: app, enabled: true, role, scope, updated_by: me.id }, { onConflict: "user_id,app_slug" });
+  if (error) back({ u: id, err: "Gagal menyimpan peran." });
+  await audit("app_role_changed", { actor: me, targetUserId: id, detail: { app, role, scope } });
+  back({ u: id, ok: "Peran tersimpan. Berlaku saat user membuka aplikasinya lagi." });
+}

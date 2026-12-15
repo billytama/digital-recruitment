@@ -11,8 +11,11 @@ describe("decideLogin", () => {
   it("lets an invited email in, from any domain", () => {
     expect(decideLogin({ email: "X@gmail.com", authUserId: "a1", row: row({}), bootstrapAdmins: [] }).kind).toBe("allow");
   });
-  it("denies emails that were never invited", () => {
-    expect(decideLogin({ email: "y@simgroup.co.id", authUserId: "a1", row: null, bootstrapAdmins: [] })).toEqual({ kind: "deny", reason: "not_invited" });
+  it("turns an email that was never invited into an access request", () => {
+    expect(decideLogin({ email: "y@simgroup.co.id", authUserId: "a1", row: null, bootstrapAdmins: [] })).toEqual({ kind: "request" });
+  });
+  it("keeps a pending request out until approved", () => {
+    expect(decideLogin({ email: "x@gmail.com", authUserId: "a1", row: row({ status: "pending", auth_user_id: "a1" }), bootstrapAdmins: [] })).toEqual({ kind: "deny", reason: "pending" });
   });
   it("lets a bootstrap admin create the first account", () => {
     expect(decideLogin({ email: "Boss@x.com", authUserId: "a1", row: null, bootstrapAdmins: ["boss@x.com"] }).kind).toBe("bootstrap");

@@ -16,7 +16,11 @@ export type AuditAction =
   | "user_reactivated"
   | "user_deleted"
   | "app_updated"
-  | "ors_imported";
+  | "ors_imported"
+  | "access_requested"
+  | "access_approved"
+  | "access_rejected"
+  | "app_role_changed";
 
 export const AUDIT_LABEL: Record<AuditAction, string> = {
   login: "Login",
@@ -32,6 +36,10 @@ export const AUDIT_LABEL: Record<AuditAction, string> = {
   user_reactivated: "Aktifkan lagi",
   user_deleted: "Hapus user",
   app_updated: "Ubah aplikasi",
+  access_requested: "Minta akses",
+  access_approved: "Setujui akses",
+  access_rejected: "Tolak akses",
+  app_role_changed: "Ubah peran aplikasi",
   ors_imported: "Impor akun ORS",
 };
 

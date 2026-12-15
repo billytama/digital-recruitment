@@ -1,4 +1,4 @@
-export type UserStatus = "invited" | "active" | "inactive";
+export type UserStatus = "invited" | "active" | "inactive" | "pending";
 
 export type PlatformUser = {
   id: string;
@@ -13,6 +13,7 @@ export type PlatformUser = {
   activated_at: string | null;
   last_login_at: string | null;
   deactivated_at: string | null;
+  requested_at?: string | null;
 };
 
 export type App = {
@@ -25,6 +26,10 @@ export type App = {
   separate_identity: boolean;
   sort_order: number;
   enabled: boolean;
+  /** Roles the app reads from the platform; empty = the app manages roles itself. */
+  roles?: { value: string; label: string }[];
+  scope_label?: string | null;
+  scope_source?: string | null;
 };
 
 export type OrsAccount = {

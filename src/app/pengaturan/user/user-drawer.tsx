@@ -6,13 +6,14 @@ import { formatDateTime, formatWhen } from "@/lib/format";
 import { maskNik } from "@/lib/nik";
 import type { App, PlatformUser } from "@/lib/types";
 import type { getUserDetail, ListParams } from "./data";
-import { forceLogout, setAccess, setActive, unlinkOrs, updateIdentity } from "./actions";
+import { approveUser, forceLogout, rejectUser, setAccess, setActive, setAppRole, unlinkOrs, updateIdentity } from "./actions";
 import { STATUS, href } from "./shared";
 
 type Detail = NonNullable<Awaited<ReturnType<typeof getUserDetail>>>;
 
-export function UserDrawer({ detail, apps, me, params, closeHref }: { detail: Detail; apps: App[]; me: PlatformUser; params: ListParams; closeHref: string }) {
-  const { user, access, ors } = detail;
+export function UserDrawer({ detail, apps, me, params, closeHref, scopes }: { detail: Detail; apps: App[]; me: PlatformUser; params: ListParams; closeHref: string; scopes: Record<string, string[]> }) {
+  const { user, access, ors, roles } = detail;
+  const pending = user.status === "pending";
   const st = STATUS[user.status];
   const self = user.id === me.id;
   return (
@@ -27,7 +28,7 @@ export function UserDrawer({ detail, apps, me, params, closeHref }: { detail: De
               <span className={`badge ${st.cls}`}>{st.label}</span>
             </div>
             <p className="truncate text-xs font-medium text-redup">
-              {user.email} · {user.status === "invited" ? `diundang ${formatWhen(user.invited_at)}` : `terakhir masuk ${formatWhen(user.last_login_at).toLowerCase()}`}
+              {user.email} · {pending ? `minta akses ${formatWhen(user.requested_at ?? user.invited_at)}` : user.status === "invited" ? `diundang ${formatWhen(user.invited_at)}` : `terakhir masuk ${formatWhen(user.last_login_at).toLowerCase()}`}
             </p>
           </div>
           <Link href={closeHref} className="text-xl text-redup" aria-label="Tutup">✕</Link>
@@ -35,6 +36,26 @@ export function UserDrawer({ detail, apps, me, params, closeHref }: { detail: De
 
         <div className="flex-1 space-y-3.5 overflow-y-auto px-7 py-5">
           <Notice ok={params.ok} err={params.tautkan ? undefined : params.err} />
+
+          {pending && (
+            <form action={approveUser} className="card space-y-3 border-2 border-biru-tegas p-5">
+              <input type="hidden" name="id" value={user.id} />
+              <div>
+                <p className="caps">Permintaan akses</p>
+                <p className="text-xs text-redup">Orang ini masuk dengan Google tanpa undangan. Pilih aplikasi dan perannya, lalu setujui. Sebelum disetujui dia tidak bisa masuk.</p>
+              </div>
+              {apps.filter((a) => !a.separate_identity).map((a) => (
+                <div key={a.slug} className="rounded-lg bg-halaman p-3">
+                  <label className="flex items-center gap-2.5 text-sm font-semibold"><input type="checkbox" name="apps" value={a.slug} className="h-4 w-4 accent-biru-tegas" /><AppChip slug={a.slug} icon={a.icon} /> {a.name}</label>
+                  {(a.roles?.length ?? 0) > 0 && <RoleFields app={a} role={null} scope={null} scopes={scopes[a.slug] ?? []} prefix />}
+                </div>
+              ))}
+              <div className="flex justify-end gap-2">
+                <button formAction={rejectUser} className="btn btn-sm text-bahaya hover:bg-bahaya-muda">Tolak</button>
+                <button className="btn btn-primary btn-sm">Setujui</button>
+              </div>
+            </form>
+          )}
 
           <form action={updateIdentity} className="card space-y-3 p-5">
             <input type="hidden" name="id" value={user.id} />
@@ -62,7 +83,7 @@ export function UserDrawer({ detail, apps, me, params, closeHref }: { detail: De
           <section className="card space-y-2 p-5">
             <div>
               <p className="caps">Akses aplikasi</p>
-              <p className="text-xs text-redup">Yang aktif muncul di launcher user. Peran di dalam aplikasi diatur di aplikasinya masing-masing.</p>
+              <p className="text-xs text-redup">Yang aktif muncul di launcher user. Untuk aplikasi yang punya pilihan peran, peran diatur di sini dan dipakai aplikasinya setiap kali dibuka.</p>
             </div>
             {apps.map((a) => {
               const on = access.get(a.slug) ?? false;
@@ -78,8 +99,17 @@ export function UserDrawer({ detail, apps, me, params, closeHref }: { detail: De
                     <p className="text-xs text-redup">
                       {a.separate_identity
                         ? "DB & master user terpisah. Platform hanya menautkan akun; data user ORS tetap dikelola di ORS."
-                        : `Peran & cakupan diatur di ${a.name}.`}
+                        : (a.roles?.length ?? 0) > 0 ? "Peran diatur di sini." : `Peran & cakupan diatur di ${a.name}.`}
                     </p>
+                    {on && !pending && (a.roles?.length ?? 0) > 0 && (
+                      <form action={setAppRole} className="mt-2 rounded-lg bg-halaman p-2.5">
+                        <input type="hidden" name="id" value={user.id} />
+                        <input type="hidden" name="app" value={a.slug} />
+                        <RoleFields app={a} role={roles.get(a.slug)?.role ?? null} scope={roles.get(a.slug)?.scope ?? null} scopes={scopes[a.slug] ?? []} />
+                        {!roles.get(a.slug)?.role && <p className="mt-1.5 text-[11px] text-peringatan">Belum diatur di sini: {a.name} memakai peran yang sudah ada di aplikasinya (atau Viewer untuk user baru).</p>}
+                        <div className="mt-2 flex justify-end"><button className="btn btn-secondary btn-sm">Simpan peran</button></div>
+                      </form>
+                    )}
                     {a.separate_identity && (
                       <div className="mt-2 flex items-center gap-2.5 rounded-lg bg-biru-muda px-3 py-2.5">
                         {ors ? (
@@ -144,5 +174,31 @@ export function UserDrawer({ detail, apps, me, params, closeHref }: { detail: De
         </footer>
       </aside>
     </>
+  );
+}
+
+function RoleFields({ app, role, scope, scopes, prefix }: { app: App; role: string | null; scope: string | null; scopes: string[]; prefix?: boolean }) {
+  const n = (k: string) => (prefix ? `${k}_${app.slug}` : k);
+  const opts = scope && !scopes.includes(scope) ? [scope, ...scopes] : scopes;
+  return (
+    <div className="mt-2 grid grid-cols-2 gap-2">
+      <label className="block"><span className="caps">Peran</span>
+        <select name={n("role")} defaultValue={role ?? "viewer"} className="input mt-1 !py-1.5 text-sm">
+          {app.roles!.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+        </select>
+      </label>
+      {app.scope_label && (
+        <label className="block"><span className="caps">{app.scope_label}</span>
+          {opts.length ? (
+            <select name={n("scope")} defaultValue={scope ?? ""} className="input mt-1 !py-1.5 text-sm">
+              <option value="">Semua</option>
+              {opts.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          ) : (
+            <input name={n("scope")} defaultValue={scope ?? ""} placeholder="Semua" className="input mt-1 !py-1.5 text-sm" />
+          )}
+        </label>
+      )}
+    </div>
   );
 }

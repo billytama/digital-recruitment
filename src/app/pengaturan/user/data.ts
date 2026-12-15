@@ -39,7 +39,7 @@ export async function listUsers(p: ListParams) {
     if (digits.length === 4) parts.push(`nik_last4.eq.${digits}`);
     query = query.or(parts.join(","));
   }
-  if (p.status && ["invited", "active", "inactive"].includes(p.status)) query = query.eq("status", p.status as UserStatus);
+  if (p.status && ["invited", "active", "inactive", "pending"].includes(p.status)) query = query.eq("status", p.status as UserStatus);
   if (ids) query = query.in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
 
   const { data, count, error } = await query;
@@ -60,8 +60,8 @@ export async function statusCounts() {
     if (s) q = q.eq("status", s);
     return (await q).count ?? 0;
   };
-  const [all, active, invited, inactive] = await Promise.all([c(), c("active"), c("invited"), c("inactive")]);
-  return { all, active, invited, inactive };
+  const [all, active, invited, inactive, pending] = await Promise.all([c(), c("active"), c("invited"), c("inactive"), c("pending")]);
+  return { all, active, invited, inactive, pending };
 }
 
 export async function getUserDetail(id: string) {
@@ -69,13 +69,14 @@ export async function getUserDetail(id: string) {
   const { data: user } = await admin.from("platform_users").select("*").eq("id", id).maybeSingle<PlatformUser>();
   if (!user) return null;
   const [{ data: access }, { data: link }] = await Promise.all([
-    admin.from("user_app_access").select("app_slug,enabled").eq("user_id", id),
+    admin.from("user_app_access").select("app_slug,enabled,role,scope").eq("user_id", id),
     admin.from("ors_links").select("ors_user_id, linked_at, ors_accounts(*)").eq("user_id", id).maybeSingle(),
   ]);
   const orsAccount = link ? ((Array.isArray(link.ors_accounts) ? link.ors_accounts[0] : link.ors_accounts) as OrsAccount | null) : null;
   return {
     user,
     access: new Map((access ?? []).map((a) => [a.app_slug, a.enabled] as const)),
+    roles: new Map((access ?? []).map((a) => [a.app_slug, { role: (a.role as string | null) ?? null, scope: (a.scope as string | null) ?? null }] as const)),
     ors: link ? { ors_user_id: link.ors_user_id, linked_at: link.linked_at, account: orsAccount } : null,
   };
 }
@@ -115,4 +116,17 @@ export async function searchOrs(term: string, forUser: PlatformUser): Promise<Or
       } as OrsCandidate;
     })
     .sort((x, y) => Number(!!y.match) - Number(!!x.match));
+}
+
+/** Options for an app's scope dropdown (e.g. Productivity RO regionals). Empty when the app can't be reached. */
+export async function fetchScopes(url: string | null | undefined): Promise<string[]> {
+  if (!url) return [];
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(3000), headers: { accept: "application/json" } });
+    if (!res.ok) return [];
+    const body = (await res.json()) as unknown;
+    return Array.isArray(body) ? body.filter((x): x is string => typeof x === "string").slice(0, 200) : [];
+  } catch {
+    return [];
+  }
 }

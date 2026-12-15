@@ -26,6 +26,20 @@ export async function GET(request: NextRequest) {
   const { data: row } = await admin.from("platform_users").select("*").eq("email", email).maybeSingle<PlatformUser>();
   const decision = decideLogin({ email, authUserId: data.user.id, row: row ?? null, bootstrapAdmins: env.bootstrapAdmins() });
 
+  if (decision.kind === "request") {
+    // Not invited: keep the request so an Admin can approve it, but don't let them in yet.
+    const name = (data.user.user_metadata?.full_name as string | undefined) ?? email.split("@")[0]!;
+    const now = new Date().toISOString();
+    const { data: created } = await admin
+      .from("platform_users")
+      .insert({ email, full_name: name, auth_user_id: data.user.id, status: "pending", requested_at: now, invited_at: now })
+      .select("id")
+      .maybeSingle();
+    await sb.auth.signOut();
+    await audit("access_requested", { actorEmail: email, targetUserId: created?.id ?? null, detail: { name } });
+    return fail("pending");
+  }
+
   if (decision.kind === "deny") {
     await sb.auth.signOut();
     await audit("login_denied", { actorEmail: email, targetUserId: row?.id ?? null, detail: { reason: decision.reason } });

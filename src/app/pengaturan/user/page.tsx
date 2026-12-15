@@ -4,7 +4,7 @@ import { formatWhen } from "@/lib/format";
 import { maskNik } from "@/lib/nik";
 import { AppChip } from "@/components/app-glyph";
 import { initials } from "@/components/user-menu";
-import { listApps, listUsers, statusCounts, getUserDetail, searchOrs, PAGE_SIZE, type ListParams } from "./data";
+import { listApps, listUsers, statusCounts, getUserDetail, searchOrs, fetchScopes, PAGE_SIZE, type ListParams } from "./data";
 import { UserDrawer } from "./user-drawer";
 import { InviteModal } from "./invite-modal";
 import { LinkOrsModal } from "./link-ors-modal";
@@ -20,6 +20,9 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
     statusCounts(),
     p.u ? getUserDetail(p.u) : Promise.resolve(null),
   ]);
+  const scopes: Record<string, string[]> = detail
+    ? Object.fromEntries(await Promise.all(apps.filter((a) => a.scope_source).map(async (a) => [a.slug, await fetchScopes(a.scope_source)] as const)))
+    : {};
   const toDelete = p.hapus ? await getUserDetail(p.hapus) : null;
   const ors = apps.find((a) => a.separate_identity);
   const candidates = detail && p.tautkan ? await searchOrs(p.cari ?? "", detail.user) : [];
@@ -35,6 +38,12 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         <Link href={href(p, { undang: "1", u: undefined })} className="btn btn-primary">+ Undang user</Link>
       </div>
 
+      {counts.pending > 0 && p.status !== "pending" && (
+        <Link href={href(p, { status: "pending", page: undefined })} className="mt-4 flex items-center gap-2 rounded-lg bg-biru-muda px-4 py-2.5 text-sm font-medium text-biru-tegas">
+          <span className="grid h-6 min-w-6 place-items-center rounded-full bg-biru-tegas px-1.5 text-xs font-bold text-white">{counts.pending}</span>
+          orang masuk dengan Google dan menunggu persetujuan. Lihat →
+        </Link>
+      )}
       {p.ok && !p.u && <p className="mt-4 rounded-lg bg-sukses-muda px-4 py-2 text-sm font-medium text-sukses">{p.ok}</p>}
 
       <form className="mt-5 flex flex-wrap items-center gap-2.5" action="/pengaturan/user">
@@ -48,6 +57,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
           <option value="active">Aktif</option>
           <option value="invited">Undangan</option>
           <option value="inactive">Nonaktif</option>
+          <option value="pending">Menunggu persetujuan</option>
         </select>
         <button className="btn btn-secondary">Terapkan</button>
         <span className="flex-1" />
@@ -94,7 +104,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                     </span>
                   </td>
                   <td className="px-3 py-2.5"><span className={`badge ${STATUS[r.status].cls}`}>{STATUS[r.status].label}</span></td>
-                  <td className="px-3 py-2.5 text-[13px] text-teks-2">{r.status === "invited" ? "—" : formatWhen(r.last_login_at)}</td>
+                  <td className="px-3 py-2.5 text-[13px] text-teks-2">{r.status === "invited" || r.status === "pending" ? "—" : formatWhen(r.last_login_at)}</td>
                   <td className="px-5 py-2.5">
                     <span className="flex justify-end gap-2">
                       <Link href={href(p, { u: r.id })} className="btn btn-secondary btn-sm">Edit</Link>
@@ -113,7 +123,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         </table>
         <div className="flex items-center gap-2 border-t border-garis-baris px-5 py-3 text-[13px] text-redup">
           <span className="flex-1">
-            Menampilkan {rows.length} dari {total} user · Aktif {counts.active} · Undangan {counts.invited} · Nonaktif {counts.inactive}
+            Menampilkan {rows.length} dari {total} user · Aktif {counts.active} · Undangan {counts.invited} · Nonaktif {counts.inactive}{counts.pending ? ` · Menunggu ${counts.pending}` : ""}
           </span>
           {page > 1 && <Link className="btn btn-secondary btn-sm" href={href(p, { page: String(page - 1) })}>‹ Sebelumnya</Link>}
           <span>Hal. {page} / {pages}</span>
@@ -121,7 +131,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         </div>
       </div>
 
-      {detail && <UserDrawer detail={detail} apps={apps} me={me} params={p} closeHref={href(p, { u: undefined })} />}
+      {detail && <UserDrawer detail={detail} apps={apps} me={me} params={p} closeHref={href(p, { u: undefined })} scopes={scopes} />}
       {detail && p.tautkan && ors && (
         <LinkOrsModal user={detail.user} current={detail.ors?.ors_user_id ?? null} candidates={candidates} params={p} closeHref={href(p, { u: detail.user.id })} />
       )}
