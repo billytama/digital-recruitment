@@ -27,3 +27,27 @@ export async function UserMenu({ user }: { user: PlatformUser }) {
     </details>
   );
 }
+
+/** Same user card as Productivity RO and SLA Network, for the bottom of a sidebar. */
+export async function UserCard({ user }: { user: PlatformUser }) {
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+  return (
+    <details className="relative">
+      <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-xl bg-kartu p-2.5 shadow-sm">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-tan text-[11px] font-bold text-white">{initials(user.full_name)}</span>
+        <span className="min-w-0">
+          <span className="block truncate text-[13px] font-semibold">{user.full_name}</span>
+          <span className="block text-xs text-redup">{user.is_platform_admin ? "Admin platform" : "User"}</span>
+        </span>
+      </summary>
+      <div className="absolute bottom-full left-0 z-20 mb-2 w-60 rounded-xl border border-garis bg-kartu p-2 shadow-lg">
+        <div className="px-3 py-2 text-xs text-redup">{user.email}</div>
+        <ThemeSwitcher initial={theme} />
+        <div className="my-1 border-t border-garis-baris" />
+        <form action="/auth/logout" method="post">
+          <button className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium hover:bg-halaman">Keluar</button>
+        </form>
+      </div>
+    </details>
+  );
+}
