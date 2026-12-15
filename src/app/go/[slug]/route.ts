@@ -5,6 +5,7 @@ import { env } from "@/lib/env";
 import { signLaunchToken, LAUNCH_TOKEN_TTL_SECONDS } from "@/lib/sso";
 import { audit } from "@/lib/audit";
 import { launchPage } from "@/lib/launch-page";
+import { SLA_SLUG, slaConfigured, slaLoginToken, slaUserByEmail } from "@/lib/sla";
 import type { App } from "@/lib/types";
 
 // Opens an app from the launcher. For launch_mode "token" the browser POSTs a one-time,
@@ -22,6 +23,22 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ slug: stri
   ]);
   if (!app || !access?.enabled) return NextResponse.redirect(`${site}/?error=no_access`);
   if (app.ready === false) return NextResponse.redirect(`${site}/?error=not_ready`);
+
+  // SLA Network has its own Supabase auth: hand it a one-time sign-in so no second Google login.
+  // The token goes in the URL fragment, which browsers never send to a server or log.
+  if (slug === SLA_SLUG && slaConfigured()) {
+    const sla = await slaUserByEmail(user.email).catch(() => null);
+    if (sla && !sla.is_active) return NextResponse.redirect(`${site}/?error=sla_inactive`);
+    const r = await slaLoginToken(user.email).catch((e: Error) => ({ error: e.message }));
+    if ("token" in r) {
+      await audit("launch", { actor: user, targetUserId: user.id, detail: { app: slug, mode: "sla_sso" } });
+      const dest = new URL("/sso", app.launch_url);
+      dest.hash = new URLSearchParams({ token_hash: r.token }).toString();
+      return new NextResponse(null, { status: 303, headers: { location: dest.toString(), "cache-control": "no-store", "referrer-policy": "no-referrer" } });
+    }
+    console.error("sla sso failed", r.error);
+    // Fall back to the plain link: SLA then asks for Google as before.
+  }
 
   if (app.launch_mode === "link") {
     await audit("launch", { actor: user, targetUserId: user.id, detail: { app: slug, mode: "link" } });

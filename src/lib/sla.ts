@@ -59,3 +59,24 @@ export async function deactivateSlaUser(email: string): Promise<string | null> {
   if (error) return /Admin aktif/i.test(error.message) ? "Ini Admin aktif terakhir di SLA, jadi tidak bisa dinonaktifkan di SLA." : `SLA: ${error.message}`;
   return null;
 }
+
+/**
+ * One-time sign-in for SLA from the launcher, so a person signed in to Digital Recruitment
+ * does not have to pick a Google account again. Returns the hashed token of a magic link made
+ * with the SLA service key (the email is never sent). SLA redeems it with verifyOtp.
+ * The SLA auth account is created (email confirmed) if the person never signed in to SLA.
+ */
+export async function slaLoginToken(email: string): Promise<{ token: string } | { error: string }> {
+  const auth = slaDb().auth.admin;
+  const e = email.toLowerCase();
+  const make = () => auth.generateLink({ type: "magiclink", email: e });
+  let { data, error } = await make();
+  if (error) {
+    const { error: ce } = await auth.createUser({ email: e, email_confirm: true });
+    if (ce && !/already|registered|exists/i.test(ce.message)) return { error: ce.message };
+    ({ data, error } = await make());
+  }
+  const token = data?.properties?.hashed_token;
+  if (error || !token) return { error: error?.message ?? "no token" };
+  return { token };
+}

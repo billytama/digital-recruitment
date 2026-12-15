@@ -10,6 +10,7 @@ const ERRORS: Record<string, string> = {
   launch_failed: "Gagal membuka aplikasi. Coba lagi.",
   not_ready: "Aplikasi itu belum siap dibuka.",
   admin_only: "Menu itu hanya untuk Admin platform.",
+  sla_inactive: "Akun SLA Network kamu nonaktif. Minta Admin platform mengaktifkan Role SLA di Pengaturan › User.",
 };
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
