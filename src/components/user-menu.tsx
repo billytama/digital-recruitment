@@ -40,7 +40,7 @@ export async function UserCard({ user }: { user: PlatformUser }) {
           <span className="block text-xs text-redup">{user.is_platform_admin ? "Admin platform" : "User"}</span>
         </span>
       </summary>
-      <div className="absolute bottom-full left-0 z-20 mb-2 w-60 rounded-xl border border-garis bg-kartu p-2 shadow-lg">
+      <div className="sidebar-popup absolute bottom-full left-0 z-20 mb-2 w-60 rounded-xl border border-garis bg-kartu p-2 shadow-lg">
         <div className="px-3 py-2 text-xs text-redup">{user.email}</div>
         <ThemeSwitcher initial={theme} />
         <div className="my-1 border-t border-garis-baris" />

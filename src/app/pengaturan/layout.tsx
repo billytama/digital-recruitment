@@ -9,7 +9,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
   const user = await requireAdmin();
   return (
     <div className="flex min-h-screen">
-      <aside className="sticky top-0 flex h-screen w-[240px] shrink-0 flex-col bg-sidebar px-3.5 py-5">
+      <aside className="sticky top-0 flex h-screen w-[240px] shrink-0 flex-col bg-sidebar px-3.5 py-5 sidebar-strong">
         <Link href="/" className="flex items-center gap-2.5 px-1.5" title="Kembali ke Digital Recruitment">
           <AppGlyph kind="settings" size={32} />
           <span className="min-w-0 flex-1">

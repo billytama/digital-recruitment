@@ -2,40 +2,40 @@
 
 /* SIMGROUP tokens (same names as the FigCraft variables). */
 @theme static {
-  --color-biru: #408fbd;
-  --color-biru-tegas: #2f78a6;
-  --color-biru-muda: #e4f0f7;
+  --color-biru: #2f8ae0;
+  --color-biru-tegas: #0a66c2;
+  --color-biru-muda: #d6e8fa;
   --color-tan: #cca07d;
-  --color-tan-muda: #f6ede4;
-  --color-tan-teks: #8a6140;
-  --color-sidebar: #eaf3f9;
-  --color-halaman: #f5f9fc;
-  --color-teks: #0e3b5e;
-  --color-teks-2: #3a5874;
+  --color-tan-muda: #f3dec9;
+  --color-tan-teks: #7a4520;
+  --color-sidebar: #0b4f8a;
+  --color-halaman: #eff5fb;
+  --color-teks: #0a2f4f;
+  --color-teks-2: #2f4e6b;
   --color-teks-3: #5a7187;
   --color-redup: #6f8ba4;
   --color-caps: #7891a8;
   --color-samar: #b4c6d6;
-  --color-garis: #dce7f0;
+  --color-garis: #cfdeec;
   --color-garis-baris: #eaf1f7;
-  --color-garis-2: #ccdcea;
+  --color-garis-2: #bcd2e6;
   --color-garis-3: #d5e1eb;
-  --color-input: #cbddec;
+  --color-input: #b6cde3;
   --color-kartu: #ffffff;
-  --color-netral: #eef3f7;
+  --color-netral: #e3edf6;
   --color-mati: #cfdde9;
-  --color-sukses: #1e7f4f;
-  --color-sukses-muda: #e3f5ec;
-  --color-bahaya: #c2412f;
+  --color-sukses: #127a43;
+  --color-sukses-muda: #d2f0df;
+  --color-bahaya: #c0301c;
   --color-bahaya-tegas: #a8361f;
-  --color-bahaya-muda: #fdecea;
-  --color-peringatan: #9a6200;
-  --color-peringatan-muda: #fff4dc;
-  --color-gradien-1: #e4f0f7;
-  --color-gradien-2: #f6ede4;
+  --color-bahaya-muda: #fadad4;
+  --color-peringatan: #8f5700;
+  --color-peringatan-muda: #fde8bd;
+  --color-gradien-1: #d6e8fa;
+  --color-gradien-2: #f3dec9;
   /* Tombol utama: oranye di tema terang, biru di tema gelap. */
-  --color-tombol: #d9541e;
-  --color-tombol-hover: #b4441a;
+  --color-tombol: #d44a10;
+  --color-tombol-hover: #ad3b0b;
   --font-sans: "Avenir Next", "Avenir", "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -125,7 +125,7 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .btn-sm { padding:6px 12px; font-size:13px; }
 .btn-danger { background: var(--color-bahaya-muda); color: var(--color-bahaya); }
 .input { width:100%; border:1px solid var(--color-input); background: var(--color-kartu); color: var(--color-teks); border-radius:8px; padding:9px 12px; font-size:14px; outline:none; }
-.input:focus { border-color: var(--color-biru-tegas); box-shadow: 0 0 0 3px #408fbd33; }
+.input:focus { border-color: var(--color-biru-tegas); box-shadow: 0 0 0 3px #2f8ae033; }
 .input:disabled, .input[readonly] { background: var(--color-halaman); }
 /* Dropdown arrow with breathing room, same as Productivity RO and SLA Network. */
 select.input:not([multiple]):not([size]) {
@@ -137,3 +137,27 @@ select.input:not([multiple]):not([size]) {
 }
 .card { background: var(--color-kartu); border:1px solid var(--color-garis); border-radius:12px; }
 .badge { display:inline-flex; align-items:center; border-radius:10px; padding:2px 10px; font-size:12px; font-weight:600; white-space:nowrap; }
+
+/* Sidebar berwarna kuat (tema terang): warna di dalam sidebar diganti ke versi putih di atas biru tua. */
+:root:not([data-theme="dark"]) .sidebar-strong {
+  --color-teks: #ffffff;
+  --color-teks-2: rgb(255 255 255 / 0.86);
+  --color-teks-3: rgb(255 255 255 / 0.78);
+  --color-redup: rgb(255 255 255 / 0.68);
+  --color-caps: rgb(255 255 255 / 0.58);
+  --color-samar: rgb(255 255 255 / 0.4);
+  --color-kartu: rgb(255 255 255 / 0.13);
+  --color-halaman: rgb(255 255 255 / 0.08);
+  --color-garis: rgb(255 255 255 / 0.18);
+  --color-garis-baris: rgb(255 255 255 / 0.12);
+  --color-garis-2: rgb(255 255 255 / 0.24);
+  --color-input: rgb(255 255 255 / 0.28);
+  --color-biru: #8cc4ff;
+  --color-biru-tegas: #cfe6ff;
+  --color-biru-muda: rgb(255 255 255 / 0.16);
+}
+:root:not([data-theme="dark"]) .sidebar-strong option { color: #0a2f4f; background: #ffffff; }
+:root:not([data-theme="dark"]) .sidebar-strong .sidebar-popup {
+  --color-teks: #0a2f4f; --color-teks-2: #2f4e6b; --color-redup: #6f8ba4; --color-kartu: #ffffff;
+  --color-halaman: #eff5fb; --color-garis: #cfdeec; --color-garis-baris: #eaf1f7;
+}
