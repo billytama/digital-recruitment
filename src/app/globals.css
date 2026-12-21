@@ -156,6 +156,8 @@ select.input:not([multiple]):not([size]) {
   --color-biru-tegas: #cfe6ff;
   --color-biru-muda: rgb(255 255 255 / 0.16);
 }
+:root:not([data-theme="dark"]) .sidebar-strong { color: var(--color-teks); }
+:root:not([data-theme="dark"]) .sidebar-strong .sidebar-popup { color: var(--color-teks); }
 :root:not([data-theme="dark"]) .sidebar-strong option { color: #0a2f4f; background: #ffffff; }
 :root:not([data-theme="dark"]) .sidebar-strong .sidebar-popup {
   --color-teks: #0a2f4f; --color-teks-2: #2f4e6b; --color-redup: #6f8ba4; --color-kartu: #ffffff;
