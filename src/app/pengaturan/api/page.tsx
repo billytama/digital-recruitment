@@ -29,8 +29,8 @@ export default async function ApiPage({ searchParams }: { searchParams: Promise<
       </div>
       <Notice ok={ok} err={err ?? (error ? "Daftar API key belum bisa dibaca." : undefined)} />
 
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-5">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="min-w-0 space-y-5">
           <section className="card overflow-x-auto">
             <table className="w-full min-w-[680px] text-left text-sm">
               <thead className="bg-halaman"><tr className="caps"><th className="px-5 py-2.5 font-semibold">API key</th><th className="px-3 py-2.5 font-semibold">Scope</th><th className="px-3 py-2.5 font-semibold">Pemakaian</th><th className="px-3 py-2.5 font-semibold">Berlaku sampai</th><th className="px-5 py-2.5" /></tr></thead>
@@ -89,7 +89,7 @@ export default async function ApiPage({ searchParams }: { searchParams: Promise<
             <p className="text-xs text-redup">Nama kandidat dan NIK tidak pernah dikirim. ORS dan QA Recruitment belum punya data di platform ini, jadi belum ada endpoint-nya.</p>
           </section>
         </div>
-        <CreateKey />
+        <div className="order-first xl:order-none"><CreateKey /></div>
       </div>
     </div>
   );
