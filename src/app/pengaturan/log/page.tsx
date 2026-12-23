@@ -22,6 +22,8 @@ function describe(action: AuditAction, d: Record<string, unknown>): string {
     case "app_role_changed": return `${d.app}: ${d.role}${d.scope ? `, ${d.scope}` : ""}`;
     case "user_deleted": return `${d.full_name} · ${d.email}`;
     case "ors_imported": return `${d.rows} akun${d.skipped ? `, ${d.skipped} dilewati` : ""}`;
+    case "api_key_created": return `${d.name} · ${Array.isArray(d.scopes) ? d.scopes.join(", ") : ""}`;
+    case "api_key_revoked": return `${d.name}`;
     default: return "";
   }
 }

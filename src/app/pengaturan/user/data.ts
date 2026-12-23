@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/supabase/admin";
 import { cleanSearch } from "@/lib/format";
 import { slaConfigured, slaRoles, slaUserByEmail, type SlaRole, type SlaUser } from "@/lib/sla";
+import { PRODUCTIVITY_SLUG, productivityRoles } from "@/lib/modules";
 import type { App, OrsAccount, PlatformUser, UserStatus } from "@/lib/types";
 
 export const PAGE_SIZE = 20;
@@ -16,6 +17,14 @@ export type UserRow = Pick<PlatformUser, "id" | "email" | "full_name" | "nik_las
 export async function listApps(): Promise<App[]> {
   const { data } = await db().from("apps").select("*").order("sort_order");
   return (data ?? []) as App[];
+}
+
+/** Apps with the roles their module has right now; the stored list is only used when the module cannot be reached. */
+export async function withModuleRoles(apps: App[]): Promise<App[]> {
+  if (!apps.some((a) => a.slug === PRODUCTIVITY_SLUG)) return apps;
+  const live = await productivityRoles();
+  if (!live) return apps;
+  return apps.map((a) => (a.slug === PRODUCTIVITY_SLUG ? { ...a, scope_label: a.scope_label ? "Regional" : null, roles: live.roles.map((r) => ({ value: r.code, label: r.name })) } : a));
 }
 
 export async function listUsers(p: ListParams) {

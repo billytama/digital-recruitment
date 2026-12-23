@@ -20,7 +20,9 @@ export type AuditAction =
   | "access_requested"
   | "access_approved"
   | "access_rejected"
-  | "app_role_changed";
+  | "app_role_changed"
+  | "api_key_created"
+  | "api_key_revoked";
 
 export const AUDIT_LABEL: Record<AuditAction, string> = {
   login: "Login",
@@ -41,6 +43,8 @@ export const AUDIT_LABEL: Record<AuditAction, string> = {
   access_rejected: "Tolak akses",
   app_role_changed: "Ubah peran aplikasi",
   ors_imported: "Impor akun ORS",
+  api_key_created: "Buat API key",
+  api_key_revoked: "Cabut API key",
 };
 
 export async function audit(

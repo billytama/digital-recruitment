@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-type Icon = "user" | "apps" | "log";
+type Icon = "user" | "role" | "apps" | "api" | "log";
 // Same sidebar pattern as Productivity RO and SLA Network: gradient icon tile + label, active item with a colored line.
-const COLOR: Record<Icon, [string, string]> = { user: ["#4A9BCB", "#2F78A6"], apps: ["#4FA79A", "#2B7D70"], log: ["#A98BEA", "#7451C9"] };
+const COLOR: Record<Icon, [string, string]> = { user: ["#4A9BCB", "#2F78A6"], role: ["#E0A04B", "#B97420"], api: ["#5C7FD6", "#3A58AE"], apps: ["#4FA79A", "#2B7D70"], log: ["#A98BEA", "#7451C9"] };
 const ITEMS: { href: string; label: string; sub: string; icon: Icon }[] = [
   { href: "/pengaturan/user", label: "User", sub: "Akun, akses & peran", icon: "user" },
+  { href: "/pengaturan/role", label: "Role akses", sub: "Platform, modul & menu", icon: "role" },
   { href: "/pengaturan/aplikasi", label: "Aplikasi", sub: "Tautan & akun ORS", icon: "apps" },
+  { href: "/pengaturan/api", label: "Open API", sub: "API key & endpoint", icon: "api" },
   { href: "/pengaturan/log", label: "Log aktivitas", sub: "Login & perubahan akses", icon: "log" },
 ];
 
@@ -16,6 +18,8 @@ function Glyph({ icon }: { icon: Icon }) {
   const p = { fill: "none", stroke: "#fff", strokeWidth: 2.2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   if (icon === "user") return <g {...p}><circle cx="12" cy="9" r="3.2" /><path d="M6 18.5c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5" /></g>;
   if (icon === "apps") return <g {...p}><rect x="5" y="5" width="6" height="6" rx="1.5" /><rect x="13" y="5" width="6" height="6" rx="1.5" /><rect x="5" y="13" width="6" height="6" rx="1.5" /><rect x="13" y="13" width="6" height="6" rx="1.5" /></g>;
+  if (icon === "role") return <g {...p}><path d="M12 4.5 18 7v4.5c0 3.8-2.5 6.6-6 8-3.5-1.4-6-4.2-6-8V7z" /><path d="m9.5 12 1.8 1.8 3.2-3.6" /></g>;
+  if (icon === "api") return <g {...p}><path d="m9 8-4 4 4 4M15 8l4 4-4 4" /></g>;
   return <g {...p}><path d="M7 4.5h7l3.5 3.5v11.5H7z" /><path d="M10 12h5M10 15.5h5" /></g>;
 }
 

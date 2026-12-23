@@ -51,3 +51,12 @@ export async function verifyLaunchToken(privateJwk: string, issuer: string, toke
   const { payload } = await jwtVerify(token, jwks, { issuer, algorithms: [ALG], audience, clockTolerance: 5 });
   return payload as LaunchClaims;
 }
+
+/** Token the platform sends to a module's internal API. Its audience differs from launch tokens, so neither can stand in for the other. */
+export async function signServiceToken(privateJwk: string, issuer: string, audience: string, now = Math.floor(Date.now() / 1000)): Promise<string> {
+  const jwk = parsePrivate(privateJwk);
+  return new SignJWT({})
+    .setProtectedHeader({ alg: ALG, kid: jwk.kid, typ: "JWT" })
+    .setIssuer(issuer).setSubject("platform").setAudience(audience).setIssuedAt(now).setExpirationTime(now + 60)
+    .sign(await importJWK(jwk, ALG));
+}

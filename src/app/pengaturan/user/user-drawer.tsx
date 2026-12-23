@@ -192,11 +192,14 @@ export function UserDrawer({ detail, apps, me, params, closeHref, scopes, sla }:
 
 function RoleFields({ app, role, scope, scopes, prefix }: { app: App; role: string | null; scope: string | null; scopes: string[]; prefix?: boolean }) {
   const n = (k: string) => (prefix ? `${k}_${app.slug}` : k);
+  // A role deleted in the module must be chosen again; without this the browser would preselect the first one (Admin).
+  const gone = role !== null && !app.roles!.some((r) => r.value === role);
   const opts = scope && !scopes.includes(scope) ? [scope, ...scopes] : scopes;
   return (
     <div className="mt-2 grid grid-cols-2 gap-2">
       <label className="block"><span className="caps">Peran</span>
-        <select name={n("role")} defaultValue={role ?? "viewer"} className="input mt-1 !py-1.5 text-sm">
+        <select name={n("role")} defaultValue={gone ? "" : (role ?? "viewer")} required className="input mt-1 !py-1.5 text-sm">
+          {gone && <option value="" disabled>Role lama sudah dihapus, pilih lagi</option>}
           {app.roles!.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
         </select>
       </label>

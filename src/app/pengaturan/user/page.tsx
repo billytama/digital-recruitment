@@ -4,7 +4,7 @@ import { formatWhen } from "@/lib/format";
 import { maskNik } from "@/lib/nik";
 import { AppChip } from "@/components/app-glyph";
 import { initials } from "@/components/user-menu";
-import { listApps, listUsers, statusCounts, getUserDetail, searchOrs, fetchScopes, slaInfo, PAGE_SIZE, type ListParams } from "./data";
+import { listApps, listUsers, statusCounts, getUserDetail, searchOrs, fetchScopes, slaInfo, withModuleRoles, PAGE_SIZE, type ListParams } from "./data";
 import { UserDrawer } from "./user-drawer";
 import { InviteModal } from "./invite-modal";
 import { LinkOrsModal } from "./link-ors-modal";
@@ -14,12 +14,14 @@ import { STATUS, href } from "./shared";
 export default async function UsersPage({ searchParams }: { searchParams: Promise<ListParams> }) {
   const me = await requireAdmin();
   const p = await searchParams;
-  const [apps, { rows, total, page }, counts, detail] = await Promise.all([
+  const [savedApps, { rows, total, page }, counts, detail] = await Promise.all([
     listApps(),
     listUsers(p),
     statusCounts(),
     p.u ? getUserDetail(p.u) : Promise.resolve(null),
   ]);
+  // Role choices come from the module itself, so a role added there shows up here right away.
+  const apps = detail ? await withModuleRoles(savedApps) : savedApps;
   const scopes: Record<string, string[]> = detail
     ? Object.fromEntries(await Promise.all(apps.filter((a) => a.scope_source).map(async (a) => [a.slug, await fetchScopes(a.scope_source)] as const)))
     : {};

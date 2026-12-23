@@ -8,6 +8,7 @@ import { db } from "@/lib/supabase/admin";
 import { audit } from "@/lib/audit";
 import { hashNik, isValidNik, nikLast4 } from "@/lib/nik";
 import type { PlatformUser } from "@/lib/types";
+import { listApps, withModuleRoles } from "./data";
 import { SLA_SLUG, deactivateSlaUser, setSlaUser, slaConfigured, slaDb, slaUserByEmail } from "@/lib/sla";
 
 const BASE = "/pengaturan/user";
@@ -233,8 +234,8 @@ export async function deleteUser(form: FormData) {
 // ---------------------------------------------------------------------------- access requests & app roles
 
 async function appRoles() {
-  const { data } = await db().from("apps").select("slug,separate_identity,roles");
-  return new Map((data ?? []).map((a) => [a.slug as string, { separate: Boolean(a.separate_identity), roles: ((a.roles as { value: string }[] | null) ?? []).map((r) => r.value) }]));
+  const apps = await withModuleRoles(await listApps());
+  return new Map(apps.map((a) => [a.slug, { separate: Boolean(a.separate_identity), roles: (a.roles ?? []).map((r) => r.value) }]));
 }
 
 /** Approves a pending Google sign-in: picks the apps (and roles) the person gets, then lets them in. */

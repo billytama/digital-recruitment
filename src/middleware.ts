@@ -33,5 +33,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   // Skip static files, the public JWKS and the token-redeem API (called by other apps, not browsers).
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|logo.svg|\\.well-known|api/sso).*)"],
+  // /api/v1 checks its own API key; /api/openapi.json only describes the API.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|logo.svg|\\.well-known|api/sso|api/v1/|api/openapi\\.json).*)"],
 };

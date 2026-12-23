@@ -87,3 +87,17 @@ Setiap push ke `main` langsung build & deploy.
 - NIK tidak disimpan utuh: hanya hash SHA-256 (untuk mencocokkan akun ORS) + 4 digit akhir.
 - Launch token: ES256, 60 detik, sekali pakai (`launch_tokens` + `redeem_launch_token`),
   dikirim lewat form POST dengan CSP ketat, tidak lewat URL.
+
+## Open API
+
+`/api/v1/*` (hanya baca) untuk sistem luar. API key dan scope dibuat Admin di **Pengaturan → Open API**; yang disimpan
+hanya hash-nya. Spesifikasi: `/api/openapi.json`, dibuat dari `src/lib/api/spec.ts` (satu sumber untuk rute, spec, dan halaman).
+
+- Data Productivity RO diambil dari `/api/internal/v1/*` di app itu dengan token layanan ES256 60 detik (`aud: productivity-ro-api`).
+- Data SLA dibaca lewat `SLA_SUPABASE_SECRET_KEY`; butuh izin `select` untuk `service_role` di database SLA.
+- Tabel: `supabase/migrations/20261223000000_api_keys.sql`.
+
+## Role
+
+Role dibuat di tiap modul. Platform membaca daftar role langsung dari modulnya dan menyimpan siapa mendapat role apa
+(`user_app_access.role`). Ringkasannya di **Pengaturan → Role akses**.
